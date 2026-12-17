@@ -1,41 +1,89 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { loginAction } from '@/modules/identity/actions';
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+    const res = await loginAction({ email, password });
+    setPending(false);
+    if (!res.ok) {
+      setError(res.error.message);
+      return;
+    }
+    router.push('/workspace');
+    router.refresh();
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <Badge variant="default" className="w-fit">
-            Phase 08 Auth Shell
-          </Badge>
           <CardTitle className="text-xl">Sign in to Qudraty LMS</CardTitle>
           <CardDescription>
-            Authentication &amp; multi-workspace session management will be wired in Phase 08.
+            Access your Student Portal, Instructor Workspace, Academy, or Admin Console.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="email" className="text-xs font-semibold text-[#0F172A]">
-              Email
-            </label>
-            <Input id="email" type="email" placeholder="you@example.com" disabled />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="password" className="text-xs font-semibold text-[#0F172A]">
-              Password
-            </label>
-            <Input id="password" type="password" placeholder="••••••••" disabled />
-          </div>
-          <Button className="w-full" disabled>
-            Sign In (Available in Phase 08)
-          </Button>
-          <div className="text-center text-xs text-[#64748B]">
-            <Link href="/" className="text-[#2563EB] hover:underline">
-              ← Back to Marketplace
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]"
+              >
+                {error}
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-xs font-semibold text-[#0F172A]">
+                Email
+              </label>
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-xs font-semibold text-[#0F172A]">
+                Password
+              </label>
+              <Input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={pending}>
+              {pending ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </form>
+          <div className="mt-4 flex items-center justify-between text-xs text-[#64748B]">
+            <Link href="/register" className="text-[#2563EB] hover:underline">
+              Create account
+            </Link>
+            <Link href="/reset-password" className="text-[#2563EB] hover:underline">
+              Forgot password?
             </Link>
           </div>
         </CardContent>

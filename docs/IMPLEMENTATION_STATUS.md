@@ -17,7 +17,8 @@
 | Phase 05 | UI/UX Design System | **Completed** | `docs/DESIGN_SYSTEM.md`, `docs/UI_SCREEN_SPECIFICATIONS.md`, `docs/design-system-screenshots/`, `prototype/src/pages/DesignSystemShowcase.tsx` |
 | Phase 06 | System Architecture & Database Design | **Completed** | `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE_DECISIONS.md` |
 | Phase 07 | Project Initialization | **Completed** | Next.js 15 App Router, strict TypeScript, Neon PostgreSQL + Prisma migrations, Tailwind CSS + shadcn/ui, Zod, Vitest, Playwright, `README.md`, `.env.example`, `docs/TEST_REPORT.md` |
-| Phase 08–20 | Core Implementation, QA & Deployment | Pending | Iterative vertical slices & verification |
+| Phase 08 | Authentication & Multi-Workspace Management | **Completed** | `src/lib/crypto.ts`, `src/lib/auth.ts`, `src/lib/authz.ts`, `src/modules/identity/*`, `src/modules/workspace/*`, Auth/Settings/Workspace UI, live Neon integration tests |
+| Phase 09–20 | Core LMS Modules, QA & Deployment | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -76,3 +77,12 @@
 - Configured Neon PostgreSQL connection (via gitignored `.env`) and applied two Prisma migrations (`20261217105851_init_foundation` + `20261217105900_pg_integrity_constraints` including `btree_gist` overlap exclusion & partial unique active-enrollment index).
 - Built centralized `src/lib/` utilities (`env.ts`, `db.ts`, `logger.ts`, `errors.ts`, `validation.ts`, `utils.ts`), `src/integrations/` adapter interfaces, `src/components/ui/` shadcn/ui primitives, global layout with Qudraty design tokens, initial `(public)`, `(auth)`, and `(dashboard)` route groups, and live `/api/health` PostgreSQL check.
 - Verified `prisma migrate deploy`, `tsc --noEmit`, `next lint`, `vitest run` (3/3), `next build`, and live browser rendering across all 6 routes + `/api/health`.
+
+---
+
+## Phase 08 Notes
+
+- Implemented database-backed opaque-token authentication (`auth_sessions`, `verification_tokens`) with per-user salted `scrypt` password hashing, SHA-256 token storage, HTTP-only cookies, email verification, password reset (revoking all prior sessions), and account status enforcement (`ACTIVE` / `SUSPENDED` / `DEACTIVATED`).
+- Implemented separate Platform Roles (`STUDENT`, `COURSE_MODERATOR`, `SUPPORT_AGENT`, `FINANCE_ADMIN`, `SUPER_ADMIN`) and Multi-Workspace Membership Roles (`ACADEMY_OWNER`, `ACADEMY_ADMIN`, `ACADEMY_INSTRUCTOR`, `ACADEMY_STAFF` + granular permission bundles) supporting both Individual Instructor and Academy Workspaces.
+- Implemented expiring, email-bound `workspace_invitations`, active workspace switching, profile/account settings, workspace settings, and strict server-side RBAC/ABAC anti-escalation guards (`src/lib/authz.ts`).
+- Verified 14/14 automated tests (including live Neon PostgreSQL integration tests covering unauthorized access, cross-workspace access, privilege escalation, invalid/mismatched invitations, session expiry, and account suspension), plus `tsc --noEmit`, `next lint`, and `next build`.

@@ -1,23 +1,48 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { redirect } from 'next/navigation';
+import { getCurrentSession } from '@/lib/auth';
+import { getWorkspaceDetailsForMember } from '@/modules/workspace/service';
+import { WorkspaceManager } from '@/components/dashboard/WorkspaceManager';
 
-export default function WorkspaceDashboardShell() {
+export const dynamic = 'force-dynamic';
+
+export default async function WorkspacePage() {
+  const session = await getCurrentSession();
+  if (!session) {
+    redirect('/login');
+  }
+
+  let activeDetails = null;
+  if (session.activeWorkspaceId) {
+    const ws = await getWorkspaceDetailsForMember(session, session.activeWorkspaceId);
+    activeDetails = {
+      id: ws.id,
+      name: ws.name,
+      slug: ws.slug,
+      type: ws.type,
+      description: ws.description,
+      members: ws.memberships.map((m) => ({
+        id: m.id,
+        fullName: m.user.fullName,
+        email: m.user.email,
+        role: m.role,
+      })),
+    };
+  }
+
   return (
-    <div className="space-y-4">
-      <Badge variant="brand">Route Group Ready</Badge>
-      <h1 className="text-2xl font-bold text-[#0F172A]">Instructor &amp; Academy Workspace</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Multi-Workspace Shell</CardTitle>
-          <CardDescription>
-            Workspace creation, team RBAC, Course Builder, and Offering/Scheduling management will
-            be implemented in Phases 08–10.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-xs text-[#64748B]">
-          Route group: <code className="font-mono">src/app/(dashboard)/workspace/page.tsx</code>
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-[#0F172A]">Multi-Workspace Management</h1>
+        <p className="text-sm text-[#475569]">
+          Manage your Individual Instructor Studio and Academy Workspaces with server-enforced RBAC.
+        </p>
+      </div>
+
+      <WorkspaceManager
+        activeWorkspaceId={session.activeWorkspaceId}
+        memberships={session.memberships}
+        activeWorkspaceDetails={activeDetails}
+      />
     </div>
   );
 }
