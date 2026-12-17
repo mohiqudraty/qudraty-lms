@@ -15,6 +15,9 @@ dist/
 .next/
 build/
 *.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
 
 # Logs
 *.log
