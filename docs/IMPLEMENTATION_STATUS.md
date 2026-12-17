@@ -23,7 +23,8 @@
 | Phase 11 | Public Course Marketplace | **Completed** | `src/modules/catalog/marketplace-service.ts`, `/marketplace`, `/categories`, `/catalog/[slug]`, `/instructors/[handle]`, `/academies/[slug]`, `/api/catalog/*`, live Neon tests |
 | Phase 12 | Enrollment, Checkout & Payments | **Completed** | `src/integrations/payment/sandbox-adapter.ts`, `src/modules/billing/*`, `/api/webhooks/payments/[provider]`, `/checkout/[offeringId]`, live Neon billing tests |
 | Phase 13 | Student Learning Environment | **Completed** | `src/integrations/media/signed-media-adapter.ts`, `src/modules/learning/*`, `/student`, `/student/learn/[enrollmentId]`, `/api/media/*`, live Neon learning tests |
-| Phase 14–20 | Live Classroom, Assessments, Comms, Admin & QA | Pending | Iterative vertical slices & verification |
+| Phase 14 | Live Classroom & Attendance | **Completed** | `src/integrations/meeting/external-link-adapter.ts`, `src/modules/learning/live-service.ts`, `/instructor/sessions/[sessionId]`, `/student/classes`, `/api/live/sessions/*`, live Neon tests |
+| Phase 15–20 | Assessments, Communication, Admin, Analytics & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -141,3 +142,13 @@
 - Built `src/modules/learning/` (`schemas.ts`, `service.ts`, `actions.ts`) enforcing enrollment-status access control, free preview vs. paid separation, cohort section unlock dates, transactional progress percentage recalculation, and resume-learning target resolution.
 - Built protected media endpoints (`/api/media/lessons/[lessonId]/access`, `/api/media/resources/[resourceId]/download`), full 8-section Student Dashboard (`/student`), and tabbed/sidebar Course Learning Interface (`/student/learn/[enrollmentId]`).
 - Verified 26/26 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 14 Notes
+
+- Extended `SessionStatus` (`CONFIRMED`, `NO_SHOW`) and `Session` (`description`, `externalMeetingId`) via `20261217121817_phase14_live_classroom_attendance` on Neon PostgreSQL.
+- Built provider-agnostic `ExternalLinkMeetingAdapter` (`src/integrations/meeting/external-link-adapter.ts`) validating HTTPS external meeting links (explicitly noting native WebRTC conferencing is not claimed).
+- Built `src/modules/learning/live-service.ts` + actions + protected Route Handlers (`/api/live/sessions/[sessionId]/join`, `/api/live/sessions/[sessionId]/attendance-csv`): live session editing, validated lifecycle transitions (`SCHEDULED → CONFIRMED → LIVE → COMPLETED / NO_SHOW / CANCELLED`), announcements & student notifications, authorized meeting link access, attendance marking with duplicate-submission rejection (`409`), audited attendance corrections (`ATTENDANCE_CORRECTED` audit logs), and RFC-4180 CSV export.
+- Built Instructor Live Session & Attendance Console (`/instructor/sessions/[sessionId]`) and Student Live Classes & Attendance view (`/student/classes`).
+- Verified 27/27 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.

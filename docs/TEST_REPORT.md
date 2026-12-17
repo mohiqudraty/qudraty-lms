@@ -142,3 +142,21 @@
 - **Free Preview Protection:** Free preview lesson accessible publicly while paid lessons require active/completed enrollment.
 - **Scheduled Cohort Release Rules:** Cohort section configured with `unlockAfterDays = 30` blocked early access (`403 FORBIDDEN`) while Week 1 remained unlocked.
 - **Lesson Completion, Progress Persistence & Resume Learning:** Marking lesson complete with `lastPositionSeconds = 245` recalculated `Enrollment.progressPercent` atomically (`33%`), and `getClassroomState` resumed directly on that lesson at `245s` with valid `prevLessonId` navigation.
+
+---
+
+## Phase 14 — Live Classroom & Attendance System
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase14_live_classroom_attendance` | **PASS** | Applied `20261217121817_phase14_live_classroom_attendance` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **11 test files passed, 27/27 tests passed** (including `phase14-live-classroom.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 5.5s, all 32 routes built cleanly |
+
+### Phase 14 Scenarios Verified (Live Neon PostgreSQL Integration)
+- **Unauthorized Meeting Access:** Unenrolled visitor rejected (`403 FORBIDDEN`); enrolled student receives authorized HTTPS meeting link; cancelled session blocks join (`409`).
+- **Instructor Permissions:** Outsider rejected (`403 FORBIDDEN`) from marking attendance or updating sessions.
+- **Attendance, Duplicate Protection, Audit Corrections & CSV:** Initial attendance recorded (`ABSENT`); duplicate submission rejected (`409`); explicit audited correction (`LATE` + reason) updated row and created `ATTENDANCE_CORRECTED` audit log; CSV export verified.
+- **Session Lifecycle, Conflicts, Rescheduling & 1-on-1:** Verified `SCHEDULED → CONFIRMED → LIVE → COMPLETED` (invalid `COMPLETED → LIVE` blocked), PostgreSQL `btree_gist` conflict on reschedule, cancellation, and 1-on-1 `BOOKED → CONFIRMED → NO_SHOW`.
