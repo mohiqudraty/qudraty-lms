@@ -9,6 +9,12 @@ Thumbs.db
 .env.local
 .env.*.local
 
+# Dependencies & Build
+node_modules/
+dist/
+.next/
+build/
+
 # Logs
 *.log
 npm-debug.log*
