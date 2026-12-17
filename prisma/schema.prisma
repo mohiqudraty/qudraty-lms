@@ -52,6 +52,7 @@ enum CourseStatus {
   CHANGES_REQUESTED
   APPROVED
   PUBLISHED
+  REJECTED
   SUSPENDED
   ARCHIVED
 }
@@ -342,32 +343,39 @@ model Category {
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @updatedAt @map("updated_at")
 
-  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
-  children Category[] @relation("CategoryTree")
-  courses  Course[]
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children       Category[] @relation("CategoryTree")
+  courses        Course[]   @relation("PrimaryCategory")
+  subcatCourses  Course[]   @relation("SubCategory")
 
   @@map("categories")
 }
 
 model Course {
-  id             String       @id @default(cuid())
-  workspaceId    String       @map("workspace_id")
-  categoryId     String       @map("category_id")
-  title          String
-  slug           String       @unique
-  subtitle       String?
-  description    String
-  level          String
-  language       String       @default("en")
-  thumbnailKey   String?      @map("thumbnail_key")
-  status         CourseStatus @default(DRAFT)
-  reviewFeedback String?      @map("review_feedback")
-  deletedAt      DateTime?    @map("deleted_at")
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
+  id                 String       @id @default(cuid())
+  workspaceId        String       @map("workspace_id")
+  categoryId         String       @map("category_id")
+  subcategoryId      String?      @map("subcategory_id")
+  createdById        String?      @map("created_by_id")
+  title              String
+  slug               String       @unique
+  subtitle           String?
+  description        String
+  level              String
+  language           String       @default("en")
+  thumbnailKey       String?      @map("thumbnail_key")
+  learningObjectives String[]     @default([]) @map("learning_objectives")
+  requirements       String[]     @default([])
+  targetAudience     String[]     @default([]) @map("target_audience")
+  status             CourseStatus @default(DRAFT)
+  reviewFeedback     String?      @map("review_feedback")
+  deletedAt          DateTime?    @map("deleted_at")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
 
   workspace   Workspace        @relation(fields: [workspaceId], references: [id])
-  category    Category         @relation(fields: [categoryId], references: [id])
+  category    Category         @relation("PrimaryCategory", fields: [categoryId], references: [id])
+  subcategory Category?        @relation("SubCategory", fields: [subcategoryId], references: [id])
   sections    CourseSection[]
   resources   CourseResource[]
   offerings   CourseOffering[]
@@ -399,6 +407,7 @@ model Lesson {
   id              String     @id @default(cuid())
   sectionId       String     @map("section_id")
   title           String
+  description     String?
   type            LessonType
   position        Int
   durationSeconds Int?       @map("duration_seconds")

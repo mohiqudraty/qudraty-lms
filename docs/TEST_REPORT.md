@@ -43,3 +43,21 @@
 - **Session Expiry:** Expired `auth_sessions` return `null` on resolution.
 - **Account Suspension (403):** `SUPER_ADMIN` suspension revokes all active sessions immediately and blocks subsequent login.
 - **Password Reset Session Revocation:** Completing password reset invalidates all prior sessions and old credentials.
+
+---
+
+## Phase 09 — Instructor, Academy & Course Builder
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase09_course_builder` | **PASS** | Applied `20261217112804_phase09_course_builder` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **4 test files passed, 16/16 tests passed** (including `tests/integration/phase09-course-builder.test.ts` live Neon DB tests) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 5.8s, all 14 routes built cleanly |
+
+### Phase 09 Scenarios Verified (Live Neon PostgreSQL Integration)
+- **Course Creation & Draft Persistence:** Created course with all 11 metadata fields (title, subtitle, description, category, subcategory, level, language, thumbnail, learning objectives, requirements, target audience) and verified draft updates persist.
+- **Curriculum & Lesson Ordering:** Added sections, video/text lessons, free preview flags, and downloadable resources; reordered lessons atomically `[C, A, B]` and confirmed persisted ordering via `getCourseForBuilder`.
+- **Ownership & Academy Permission Boundaries:** Blocked `ACADEMY_STAFF` without `MANAGE_COURSES` from creating courses; blocked `ACADEMY_INSTRUCTOR` B from editing `ACADEMY_INSTRUCTOR` A's course; confirmed `ACADEMY_OWNER` can manage academy courses.
+- **Publication Workflow:** Blocked empty draft submission (`BR-08`), blocked direct `DRAFT → PUBLISHED` bypass, blocked non-moderator moderation, and verified full `DRAFT → IN_REVIEW → REJECTED → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED` lifecycle with audit logs.
