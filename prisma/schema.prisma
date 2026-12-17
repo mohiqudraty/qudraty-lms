@@ -748,14 +748,16 @@ model Payout {
 }
 
 model Assignment {
-  id           String    @id @default(cuid())
-  courseId     String    @map("course_id")
-  title        String
-  instructions String
-  maxScore     Int       @default(100) @map("max_score")
-  dueAt        DateTime? @map("due_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id                String    @id @default(cuid())
+  courseId          String    @map("course_id")
+  title             String
+  instructions      String
+  resourceKey       String?   @map("resource_key")
+  allowResubmission Boolean   @default(false) @map("allow_resubmission")
+  maxScore          Int       @default(100) @map("max_score")
+  dueAt             DateTime? @map("due_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
   submissions AssignmentSubmission[]
@@ -768,6 +770,7 @@ model AssignmentSubmission {
   id            String    @id @default(cuid())
   assignmentId  String    @map("assignment_id")
   enrollmentId  String    @map("enrollment_id")
+  status        String    @default("SUBMITTED") // SUBMITTED | GRADED | RETURNED_FOR_RESUBMISSION
   contentText   String?   @map("content_text")
   attachmentKey String?   @map("attachment_key")
   score         Int?
@@ -784,14 +787,17 @@ model AssignmentSubmission {
 }
 
 model Quiz {
-  id               String   @id @default(cuid())
-  courseId         String   @map("course_id")
-  title            String
-  passingScorePct  Int      @default(70) @map("passing_score_pct")
-  maxAttempts      Int      @default(3) @map("max_attempts")
-  timeLimitMinutes Int?     @map("time_limit_minutes")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  id                 String   @id @default(cuid())
+  courseId           String   @map("course_id")
+  title              String
+  instructions       String?
+  passingScorePct    Int      @default(70) @map("passing_score_pct")
+  maxAttempts        Int      @default(3) @map("max_attempts")
+  timeLimitMinutes   Int?     @map("time_limit_minutes")
+  randomizeQuestions Boolean  @default(false) @map("randomize_questions")
+  questionSampleSize Int?     @map("question_sample_size")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
 
   course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   questions Question[]
@@ -818,14 +824,18 @@ model Question {
 }
 
 model QuizAttempt {
-  id           String    @id @default(cuid())
-  quizId       String    @map("quiz_id")
-  enrollmentId String    @map("enrollment_id")
-  answersJson  Json      @map("answers_json")
-  scorePct     Int?      @map("score_pct")
-  passed       Boolean?
-  startedAt    DateTime  @default(now()) @map("started_at")
-  submittedAt  DateTime? @map("submitted_at")
+  id                 String    @id @default(cuid())
+  quizId             String    @map("quiz_id")
+  enrollmentId       String    @map("enrollment_id")
+  questionIds        String[]  @default([]) @map("question_ids")
+  answersJson        Json      @map("answers_json")
+  scorePct           Int?      @map("score_pct")
+  manualScoreBonus   Int       @default(0) @map("manual_score_bonus")
+  needsManualGrading Boolean   @default(false) @map("needs_manual_grading")
+  passed             Boolean?
+  startedAt          DateTime  @default(now()) @map("started_at")
+  expiresAt          DateTime? @map("expires_at")
+  submittedAt        DateTime? @map("submitted_at")
 
   quiz       Quiz       @relation(fields: [quizId], references: [id], onDelete: Cascade)
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
@@ -838,6 +848,7 @@ model Certificate {
   id                  String   @id @default(cuid())
   enrollmentId        String   @unique @map("enrollment_id")
   verificationCode    String   @unique @map("verification_code")
+  templateKey         String   @default("qudraty-classic") @map("template_key")
   studentNameSnapshot String   @map("student_name_snapshot")
   courseTitleSnapshot String   @map("course_title_snapshot")
   issuerNameSnapshot  String   @map("issuer_name_snapshot")
