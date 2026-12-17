@@ -85,3 +85,20 @@
 8. **Recurring Schedules & Break Dates:** Multi-weekday (Tue/Thu) generator skipped configured holiday break date (`2027-02-04`) accurately.
 9. **Instructor Conflict Detection:** Overlapping session on a second offering rejected directly by PostgreSQL `no_overlapping_instructor_sessions` (`23P01`) and mapped to `409 SCHEDULE_CONFLICT`.
 10. **Rescheduling, Cancellations & Hold Expiry:** Session rescheduling, individual session cancellation, offering cancellation (cascading to cancel all future sessions), and stale `PENDING_PAYMENT` seat hold expiration all verified.
+
+---
+
+## Phase 11 — Public Course Marketplace
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase11_marketplace_reviews` | **PASS** | Applied `20261217114245_phase11_marketplace_reviews` (`course_reviews`, `avg_rating`, `review_count`) on Neon PostgreSQL |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **7 test files passed, 20/20 tests passed** (including `phase11-marketplace.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 6.0s, all 23 routes built cleanly |
+
+### Phase 11 Scenarios Verified (Live Neon PostgreSQL Integration)
+- **Course Visibility & Private Content Boundary:** Draft courses return `null` on detail lookup and 0 search results; `DRAFT` offerings on published courses are hidden; non-preview lessons strip `videoAssetId` & `contentMarkdown`; public Instructor/Academy profiles omit private emails and unpublished drafts.
+- **Search, Multi-Filters, Sorting & Pagination:** Verified keyword search, deliveryMode (`GROUP_LIVE`), price range, academy filter, `availableOnly`, `minRating`, `price_asc` sorting, and `page=1&pageSize=1` / `page=2` pagination metadata.
+- **Verified Reviews Guard:** Unenrolled users rejected (`403 FORBIDDEN`) from posting reviews; enrolled student review recalculates `avgRating` & `reviewCount` atomically.

@@ -14,14 +14,17 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-[#475569] md:flex">
+            <Link href="/marketplace" className="hover:text-[#0F172A]">
+              Marketplace
+            </Link>
+            <Link href="/categories" className="hover:text-[#0F172A]">
+              Categories
+            </Link>
             <Link href="/student" className="hover:text-[#0F172A]">
               Student Portal
             </Link>
             <Link href="/workspace" className="hover:text-[#0F172A]">
-              Instructor &amp; Academy
-            </Link>
-            <Link href="/admin" className="hover:text-[#0F172A]">
-              Admin Console
+              Teach / Academy
             </Link>
           </nav>
 

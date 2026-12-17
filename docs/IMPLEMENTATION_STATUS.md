@@ -20,7 +20,8 @@
 | Phase 08 | Authentication & Multi-Workspace Management | **Completed** | `src/lib/crypto.ts`, `src/lib/auth.ts`, `src/lib/authz.ts`, `src/modules/identity/*`, `src/modules/workspace/*`, Auth/Settings/Workspace UI, live Neon integration tests |
 | Phase 09 | Instructor & Academy Management + Course Builder | **Completed** | `src/modules/catalog/*`, `/instructor`, `/academy`, `/courses/new`, `/courses/[courseId]`, live Neon integration tests |
 | Phase 10 | Course Offering & Scheduling | **Completed** | `src/lib/scheduling-time.ts`, `src/modules/scheduling/*`, `/courses/[courseId]/offerings`, `/instructor/scheduling`, `/catalog/[slug]`, live Neon concurrency tests |
-| Phase 11–20 | Marketplace, Billing, Learning, Admin & QA | Pending | Iterative vertical slices & verification |
+| Phase 11 | Public Course Marketplace | **Completed** | `src/modules/catalog/marketplace-service.ts`, `/marketplace`, `/categories`, `/catalog/[slug]`, `/instructors/[handle]`, `/academies/[slug]`, `/api/catalog/*`, live Neon tests |
+| Phase 12–20 | Billing, Learning, Live Class, Exams, Admin & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -107,3 +108,13 @@
 - Implemented complete `src/modules/scheduling/` domain module (`schemas.ts`, `service.ts`, `actions.ts`): all 5 delivery modes (`SELF_PACED`, `COHORT`, `GROUP_LIVE`, `ONE_TO_ONE`, `HYBRID`), configurable capacity (`8`, `50`, `1`, unlimited), `BR-08` publish gate, PostgreSQL `SELECT ... FOR UPDATE` atomic seat reservations & 1-on-1 slot bookings, stale hold expiry, FIFO waitlist, PostgreSQL `btree_gist` global instructor overlap prevention (`23P01 → 409 SCHEDULE_CONFLICT`), session rescheduling, and offering/session cancellations.
 - Built Instructor Offering & Recurring Schedule UI (`/courses/[courseId]/offerings`), Instructor 1-on-1 Availability & Calendar UI (`/instructor/scheduling`), and Student Public Offering Comparison & Booking UI (`/catalog/[slug]`).
 - Verified 19/19 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`. Payment processing intentionally deferred to Phase 12.
+
+---
+
+## Phase 11 Notes
+
+- Added `CourseReview` (`course_reviews`) plus `avgRating` & `reviewCount` on `Course` (`20261217114245_phase11_marketplace_reviews`) on Neon PostgreSQL.
+- Built public marketplace search & discovery service (`src/modules/catalog/marketplace-service.ts`) supporting all 12 filters (keyword, category, subcategory, instructor, academy, price range, delivery mode, level, language, min rating, open-seat availability, start date), sorting, and pagination, alongside public JSON Route Handlers (`/api/catalog/courses`, `/api/catalog/courses/[slug]`).
+- Enforced strict public/private data boundaries: only `PUBLISHED` courses and public offerings appear; non-preview lessons strip `videoAssetId` & `contentMarkdown`; private resources and user emails are never exposed publicly; reviews require active/completed enrollment.
+- Built responsive Landing Page (`/`), Marketplace (`/marketplace` + `loading.tsx`), Categories (`/categories`), Course Details with reviews & offering comparison (`/catalog/[slug]`), Instructor Profile (`/instructors/[handle]`), and Academy Profile (`/academies/[slug]`).
+- Verified 20/20 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
