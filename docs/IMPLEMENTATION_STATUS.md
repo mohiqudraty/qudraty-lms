@@ -13,7 +13,7 @@
 | **Phase 01** | Product Discovery & Requirements | **Completed** | `docs/PRODUCT_REQUIREMENTS.md`, `docs/IMPLEMENTATION_STATUS.md` |
 | Phase 02 | User Roles & User Journey Mapping | **Completed** | `docs/USER_ROLES_AND_PERMISSIONS.md`, `docs/USER_JOURNEYS.md` |
 | Phase 03 | Low-Fidelity Prototype | **Completed** | `prototype/`, `docs/PROTOTYPE_REVIEW.md`, `docs/prototype-screenshots/` |
-| Phase 04 | Business & System Mapping | Pending | `docs/DOMAIN_MODEL.md` |
+| Phase 04 | Business & System Mapping | **Completed** | `docs/DOMAIN_MODEL.md` |
 | Phase 05 | UI/UX Design System | Pending | Design system tokens & components |
 | Phase 06 | System Architecture & Database Design | Pending | `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE_DECISIONS.md` |
 | Phase 07 | Project Initialization | Pending | Next.js, TypeScript, Prisma, PostgreSQL setup |
@@ -43,3 +43,10 @@
 - Built isolated clickable low-fidelity prototype in `prototype/` (Vite + React + TypeScript strict + Tailwind CSS) covering all 5 portals (27 routes) with static mock data and zero production backend/DB/auth/payment coupling.
 - Verified `tsc --noEmit` (0 errors), `vite build` (pass), and all 8 interactive scenarios in a live browser (`http://localhost:4173`, 8/8 pass, 0 console errors).
 - Saved 7 browser screenshots in `docs/prototype-screenshots/` and documented findings, missing screens, navigation issues, and UX improvements in `docs/PROTOTYPE_REVIEW.md`.
+
+---
+
+## Phase 04 Notes
+
+- Completed comprehensive Domain Model (`docs/DOMAIN_MODEL.md`) covering all 23 core domain concepts, 9 bounded contexts, ER map, delivery mode rules, cohort vs. session capacity enforcement, UTC/IANA scheduling & global conflict rules, 14 business rules (`BR-01`–`BR-14`), and 4 lifecycle state diagrams.
+- Identified and documented 8 explicit contradictions between the Phase 03 prototype shortcuts and production domain invariants (e.g., unifying `GROUP_LIVE` with configurable capacity, strict course-publish gate before opening offerings, atomic seat holds, append-only financial ledger).
