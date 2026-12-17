@@ -21,7 +21,8 @@
 | Phase 09 | Instructor & Academy Management + Course Builder | **Completed** | `src/modules/catalog/*`, `/instructor`, `/academy`, `/courses/new`, `/courses/[courseId]`, live Neon integration tests |
 | Phase 10 | Course Offering & Scheduling | **Completed** | `src/lib/scheduling-time.ts`, `src/modules/scheduling/*`, `/courses/[courseId]/offerings`, `/instructor/scheduling`, `/catalog/[slug]`, live Neon concurrency tests |
 | Phase 11 | Public Course Marketplace | **Completed** | `src/modules/catalog/marketplace-service.ts`, `/marketplace`, `/categories`, `/catalog/[slug]`, `/instructors/[handle]`, `/academies/[slug]`, `/api/catalog/*`, live Neon tests |
-| Phase 12–20 | Billing, Learning, Live Class, Exams, Admin & QA | Pending | Iterative vertical slices & verification |
+| Phase 12 | Enrollment, Checkout & Payments | **Completed** | `src/integrations/payment/sandbox-adapter.ts`, `src/modules/billing/*`, `/api/webhooks/payments/[provider]`, `/checkout/[offeringId]`, live Neon billing tests |
+| Phase 13–20 | Student Learning, Live Class, Exams, Admin & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -118,3 +119,14 @@
 - Enforced strict public/private data boundaries: only `PUBLISHED` courses and public offerings appear; non-preview lessons strip `videoAssetId` & `contentMarkdown`; private resources and user emails are never exposed publicly; reviews require active/completed enrollment.
 - Built responsive Landing Page (`/`), Marketplace (`/marketplace` + `loading.tsx`), Categories (`/categories`), Course Details with reviews & offering comparison (`/catalog/[slug]`), Instructor Profile (`/instructors/[handle]`), and Academy Profile (`/academies/[slug]`).
 - Verified 20/20 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 12 Notes
+
+- Added `taxMinor` to `Payment` (`20261217114741_phase12_payment_tax`) on Neon PostgreSQL.
+- Built provider-agnostic `SandboxPaymentAdapter` (`src/integrations/payment/sandbox-adapter.ts`, explicitly marked non-production until live gateway credentials are added) with HMAC-SHA256 webhook signing & timing-safe verification.
+- Built pure integer minor-unit financial engine (`src/modules/billing/calculations.ts`) for checkout totals (coupons + configurable tax), workspace vs. platform-funded commission splits, and proportional full/partial refunds.
+- Built transactional `src/modules/billing/service.ts` + webhook Route Handler (`/api/webhooks/payments/[provider]`) enforcing: idempotent payment initiation, HMAC-verified backend-only paid enrollment confirmation, duplicate webhook deduplication, failed payment seat release + FIFO waitlist promotion, late-payment-after-expiry auto-refund protection, Finance Admin refund execution with immutable `REFUND_REVERSAL` ledger entries, and paid 1-on-1 slot booking.
+- Built Checkout UI (`/checkout/[offeringId]`) and upgraded Student Portal (`/student`) with real enrollment & payment history.
+- Verified 25/25 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.

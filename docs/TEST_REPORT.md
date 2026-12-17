@@ -102,3 +102,25 @@
 - **Course Visibility & Private Content Boundary:** Draft courses return `null` on detail lookup and 0 search results; `DRAFT` offerings on published courses are hidden; non-preview lessons strip `videoAssetId` & `contentMarkdown`; public Instructor/Academy profiles omit private emails and unpublished drafts.
 - **Search, Multi-Filters, Sorting & Pagination:** Verified keyword search, deliveryMode (`GROUP_LIVE`), price range, academy filter, `availableOnly`, `minRating`, `price_asc` sorting, and `page=1&pageSize=1` / `page=2` pagination metadata.
 - **Verified Reviews Guard:** Unenrolled users rejected (`403 FORBIDDEN`) from posting reviews; enrolled student review recalculates `avgRating` & `reviewCount` atomically.
+
+---
+
+## Phase 12 — Enrollment, Checkout & Payment System
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase12_payment_tax` | **PASS** | Applied `20261217114741_phase12_payment_tax` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **9 test files passed, 25/25 tests passed** (`billing-calculations.test.ts` 4/4 + `phase12-checkout-payments.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.0s, all 25 routes built cleanly |
+
+### Phase 12 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+1. **Successful Checkout & Ledger:** Coupon discount + HMAC-signed webhook → `ACTIVE` enrollment + `Commission` snapshot + immutable `SALE_CREDIT` & `COMMISSION_DEBIT` ledger entries.
+2. **Failed Payment & Waitlist Promotion:** `payment.failed` webhook marks `Payment: FAILED`, `Enrollment: EXPIRED`, releases seat, and promotes Waitlist #1 to `OFFERED`.
+3. **Invalid Webhook Rejection:** Tampered/forged HMAC signature rejected (`400 BAD_REQUEST`); enrollment stays `PENDING_PAYMENT`.
+4. **Duplicate Webhook Protection:** Replayed `externalEventId` returns `duplicate: true` with zero duplicate ledger rows.
+5. **Duplicate Payment Request:** Replayed `idempotencyKey` returns existing checkout without double-charging.
+6. **Expired Seat Reservation + Late Payment:** Payment arriving after hold expiry when offering is `FULL` triggers automatic late-payment full refund (`AUTO_REFUNDED_CAPACITY_FULL`) — zero overbooking.
+7. **Refund & Commission Calculations:** Workspace-funded vs. platform-funded coupons, proportional partial/full refunds, and immutable `REFUND_REVERSAL` ledger entries verified.
+8. **Concurrent Checkout & Paid 1-on-1 Booking:** 2-way `Promise.allSettled` race for last seat admits strictly 1 winner; paid 1-on-1 checkout + signed webhook creates confirmed `Session` & marks `BookingSlot: BOOKED`.
