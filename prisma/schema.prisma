@@ -659,6 +659,7 @@ model Payment {
   currency          String        @db.Char(3)
   listAmountMinor   Int           @map("list_amount_minor")
   discountMinor     Int           @default(0) @map("discount_minor")
+  taxMinor          Int           @default(0) @map("tax_minor")
   grossAmountMinor  Int           @map("gross_amount_minor")
   gatewayFeeMinor   Int           @default(0) @map("gateway_fee_minor")
   status            PaymentStatus @default(INITIATED)
