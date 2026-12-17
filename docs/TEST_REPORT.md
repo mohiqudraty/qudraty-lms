@@ -22,3 +22,24 @@
 
 ### Issues Found & Fixed During Phase 07
 - **PostgreSQL `42P17` Immutability Error on `tstzrange`:** Prisma's default `DateTime` maps to `TIMESTAMP(3)` without time zone, so `tstzrange()` failed as non-immutable in the `EXCLUDE USING gist` constraint. Resolved by switching to `tsrange("starts_at", "ends_at", '[)')` (immutable on UTC `TIMESTAMP(3)`), marking the failed migration rolled back, and re-applying cleanly via `npx prisma migrate deploy`.
+
+---
+
+## Phase 08 — Authentication & Multi-Workspace Management
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase08_auth_workspaces` | **PASS** | Applied `20261217110558_phase08_auth_workspaces` (`auth_sessions`, `verification_tokens`, `workspace_invitations`, `AccountStatus`, `STUDENT` platform role) on Neon PostgreSQL |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors (strict mode) |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **3 test files passed, 14/14 tests passed** (`foundation.test.ts` 3/3, `auth-security.test.ts` 8/8, `phase08-auth-workspaces.test.ts` live Neon DB integration 3/3) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.7s, 10/10 routes built cleanly |
+
+### Security Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+- **Unauthorized Access (401):** Unauthenticated calls rejected by `requireAuth`.
+- **Cross-Workspace Access (403):** Outsider attempting to view/edit another workspace rejected by `requireWorkspacePermission`.
+- **Permission Escalation (403):** Inviting/promoting `ACADEMY_OWNER`, `ACADEMY_ADMIN` promoting another `ACADEMY_ADMIN` or modifying `ACADEMY_OWNER`, and `ACADEMY_INSTRUCTOR`/`ACADEMY_STAFF` inviting members all blocked.
+- **Invalid & Mismatched Invitations (400/403):** Invalid tokens, reused tokens, and mismatched user email addresses rejected.
+- **Session Expiry:** Expired `auth_sessions` return `null` on resolution.
+- **Account Suspension (403):** `SUPER_ADMIN` suspension revokes all active sessions immediately and blocks subsequent login.
+- **Password Reset Session Revocation:** Completing password reset invalidates all prior sessions and old credentials.
