@@ -411,13 +411,14 @@ model CourseReview {
 }
 
 model CourseSection {
-  id        String    @id @default(cuid())
-  courseId  String    @map("course_id")
-  title     String
-  position  Int
-  deletedAt DateTime? @map("deleted_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id              String    @id @default(cuid())
+  courseId        String    @map("course_id")
+  title           String
+  position        Int
+  unlockAfterDays Int?      @map("unlock_after_days")
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons Lesson[]
@@ -940,9 +941,11 @@ model LessonProgress {
   lessonId            String    @map("lesson_id")
   completed           Boolean   @default(false)
   lastPositionSeconds Int       @default(0) @map("last_position_seconds")
+  lastAccessedAt      DateTime  @default(now()) @map("last_accessed_at")
   completedAt         DateTime? @map("completed_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
   @@unique([enrollmentId, lessonId])
+  @@index([enrollmentId, lastAccessedAt])
   @@map("lesson_progresses")
 }
