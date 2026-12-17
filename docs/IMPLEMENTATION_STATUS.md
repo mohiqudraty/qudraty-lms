@@ -18,7 +18,8 @@
 | Phase 06 | System Architecture & Database Design | **Completed** | `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE_DECISIONS.md` |
 | Phase 07 | Project Initialization | **Completed** | Next.js 15 App Router, strict TypeScript, Neon PostgreSQL + Prisma migrations, Tailwind CSS + shadcn/ui, Zod, Vitest, Playwright, `README.md`, `.env.example`, `docs/TEST_REPORT.md` |
 | Phase 08 | Authentication & Multi-Workspace Management | **Completed** | `src/lib/crypto.ts`, `src/lib/auth.ts`, `src/lib/authz.ts`, `src/modules/identity/*`, `src/modules/workspace/*`, Auth/Settings/Workspace UI, live Neon integration tests |
-| Phase 09–20 | Core LMS Modules, QA & Deployment | Pending | Iterative vertical slices & verification |
+| Phase 09 | Instructor & Academy Management + Course Builder | **Completed** | `src/modules/catalog/*`, `/instructor`, `/academy`, `/courses/new`, `/courses/[courseId]`, live Neon integration tests |
+| Phase 10–20 | Offerings, Marketplace, Billing, Learning & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -86,3 +87,12 @@
 - Implemented separate Platform Roles (`STUDENT`, `COURSE_MODERATOR`, `SUPPORT_AGENT`, `FINANCE_ADMIN`, `SUPER_ADMIN`) and Multi-Workspace Membership Roles (`ACADEMY_OWNER`, `ACADEMY_ADMIN`, `ACADEMY_INSTRUCTOR`, `ACADEMY_STAFF` + granular permission bundles) supporting both Individual Instructor and Academy Workspaces.
 - Implemented expiring, email-bound `workspace_invitations`, active workspace switching, profile/account settings, workspace settings, and strict server-side RBAC/ABAC anti-escalation guards (`src/lib/authz.ts`).
 - Verified 14/14 automated tests (including live Neon PostgreSQL integration tests covering unauthorized access, cross-workspace access, privilege escalation, invalid/mismatched invitations, session expiry, and account suspension), plus `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 09 Notes
+
+- Extended Prisma schema (`20261217112804_phase09_course_builder`) with `REJECTED` course status, `subcategoryId`, `createdById`, `learningObjectives`, `requirements`, `targetAudience` on `Course`, and `description` on `Lesson`.
+- Built complete `src/modules/catalog/` domain module (`schemas.ts`, `service.ts`, `actions.ts`) with course creation/editing, section/lesson CRUD, atomic transactional lesson reordering, downloadable resources, default category hierarchy bootstrap, ownership enforcement for Academy Instructors/Staff, and state-machine publication transitions (`DRAFT → IN_REVIEW → APPROVED/REJECTED/CHANGES_REQUESTED → PUBLISHED → ARCHIVED`).
+- Built Instructor Dashboard (`/instructor`), Academy Management Console (`/academy` with team/staff roles, courses & audit activity log), Course Creation Builder (`/courses/new`), and tabbed Course/Curriculum/Publication Builder (`/courses/[courseId]`).
+- Verified 16/16 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`. Course Offerings intentionally deferred to Phase 10.

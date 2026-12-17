@@ -42,6 +42,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/student">Student Portal</Link>
             </Button>
             <Button variant="ghost" size="sm" className="justify-start" asChild>
+              <Link href="/instructor">Instructor Dashboard</Link>
+            </Button>
+            <Button variant="ghost" size="sm" className="justify-start" asChild>
+              <Link href="/academy">Academy Management</Link>
+            </Button>
+            <Button variant="ghost" size="sm" className="justify-start" asChild>
+              <Link href="/courses/new">Course Builder</Link>
+            </Button>
+            <Button variant="ghost" size="sm" className="justify-start" asChild>
               <Link href="/workspace">Workspaces</Link>
             </Button>
             <Button variant="ghost" size="sm" className="justify-start" asChild>
