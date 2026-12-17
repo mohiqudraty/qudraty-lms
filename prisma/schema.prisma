@@ -86,10 +86,12 @@ enum OfferingStatus {
 
 enum SessionStatus {
   SCHEDULED
+  CONFIRMED
   RESCHEDULED
   LIVE
   COMPLETED
   CANCELLED
+  NO_SHOW
 }
 
 enum BookingSlotStatus {
@@ -523,19 +525,21 @@ model Cohort {
 }
 
 model Session {
-  id              String        @id @default(cuid())
-  offeringId      String        @map("offering_id")
-  instructorId    String        @map("instructor_id")
-  bookingSlotId   String?       @unique @map("booking_slot_id")
-  title           String
-  startsAt        DateTime      @map("starts_at")
-  endsAt          DateTime      @map("ends_at")
-  meetingProvider String?       @map("meeting_provider")
-  meetingJoinUrl  String?       @map("meeting_join_url")
-  recordingUrl    String?       @map("recording_url")
-  status          SessionStatus @default(SCHEDULED)
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  id                String        @id @default(cuid())
+  offeringId        String        @map("offering_id")
+  instructorId      String        @map("instructor_id")
+  bookingSlotId     String?       @unique @map("booking_slot_id")
+  title             String
+  description       String?
+  startsAt          DateTime      @map("starts_at")
+  endsAt            DateTime      @map("ends_at")
+  meetingProvider   String?       @map("meeting_provider")
+  externalMeetingId String?       @map("external_meeting_id")
+  meetingJoinUrl    String?       @map("meeting_join_url")
+  recordingUrl      String?       @map("recording_url")
+  status            SessionStatus @default(SCHEDULED)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
 
   offering    CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
   instructor  User           @relation("SessionInstructor", fields: [instructorId], references: [id])
