@@ -124,3 +124,21 @@
 6. **Expired Seat Reservation + Late Payment:** Payment arriving after hold expiry when offering is `FULL` triggers automatic late-payment full refund (`AUTO_REFUNDED_CAPACITY_FULL`) — zero overbooking.
 7. **Refund & Commission Calculations:** Workspace-funded vs. platform-funded coupons, proportional partial/full refunds, and immutable `REFUND_REVERSAL` ledger entries verified.
 8. **Concurrent Checkout & Paid 1-on-1 Booking:** 2-way `Promise.allSettled` race for last seat admits strictly 1 winner; paid 1-on-1 checkout + signed webhook creates confirmed `Session` & marks `BookingSlot: BOOKED`.
+
+---
+
+## Phase 13 — Student Learning Management Experience
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase13_learning_release_rules` | **PASS** | Applied `20261217121211_phase13_learning_release_rules` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **10 test files passed, 26/26 tests passed** (including `phase13-student-learning.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.8s, all 28 routes built cleanly |
+
+### Phase 13 Scenarios Verified (Live Neon PostgreSQL Integration)
+- **Enrolled vs. Unenrolled Access:** Enrolled student receives valid HMAC-signed video playback URL and signed resource download URL; unenrolled stranger rejected (`403 FORBIDDEN`) on paid lessons, classroom state, and resources.
+- **Free Preview Protection:** Free preview lesson accessible publicly while paid lessons require active/completed enrollment.
+- **Scheduled Cohort Release Rules:** Cohort section configured with `unlockAfterDays = 30` blocked early access (`403 FORBIDDEN`) while Week 1 remained unlocked.
+- **Lesson Completion, Progress Persistence & Resume Learning:** Marking lesson complete with `lastPositionSeconds = 245` recalculated `Enrollment.progressPercent` atomically (`33%`), and `getClassroomState` resumed directly on that lesson at `245s` with valid `prevLessonId` navigation.

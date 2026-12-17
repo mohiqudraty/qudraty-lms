@@ -22,7 +22,8 @@
 | Phase 10 | Course Offering & Scheduling | **Completed** | `src/lib/scheduling-time.ts`, `src/modules/scheduling/*`, `/courses/[courseId]/offerings`, `/instructor/scheduling`, `/catalog/[slug]`, live Neon concurrency tests |
 | Phase 11 | Public Course Marketplace | **Completed** | `src/modules/catalog/marketplace-service.ts`, `/marketplace`, `/categories`, `/catalog/[slug]`, `/instructors/[handle]`, `/academies/[slug]`, `/api/catalog/*`, live Neon tests |
 | Phase 12 | Enrollment, Checkout & Payments | **Completed** | `src/integrations/payment/sandbox-adapter.ts`, `src/modules/billing/*`, `/api/webhooks/payments/[provider]`, `/checkout/[offeringId]`, live Neon billing tests |
-| Phase 13–20 | Student Learning, Live Class, Exams, Admin & QA | Pending | Iterative vertical slices & verification |
+| Phase 13 | Student Learning Environment | **Completed** | `src/integrations/media/signed-media-adapter.ts`, `src/modules/learning/*`, `/student`, `/student/learn/[enrollmentId]`, `/api/media/*`, live Neon learning tests |
+| Phase 14–20 | Live Classroom, Assessments, Comms, Admin & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -130,3 +131,13 @@
 - Built transactional `src/modules/billing/service.ts` + webhook Route Handler (`/api/webhooks/payments/[provider]`) enforcing: idempotent payment initiation, HMAC-verified backend-only paid enrollment confirmation, duplicate webhook deduplication, failed payment seat release + FIFO waitlist promotion, late-payment-after-expiry auto-refund protection, Finance Admin refund execution with immutable `REFUND_REVERSAL` ledger entries, and paid 1-on-1 slot booking.
 - Built Checkout UI (`/checkout/[offeringId]`) and upgraded Student Portal (`/student`) with real enrollment & payment history.
 - Verified 25/25 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 13 Notes
+
+- Extended schema (`20261217121211_phase13_learning_release_rules`) with `CourseSection.unlockAfterDays` (cohort scheduled release rules) and `LessonProgress.lastAccessedAt` (resume learning & recently accessed lessons).
+- Built signed-URL media provider adapters (`src/integrations/media/signed-media-adapter.ts`) generating short-lived HMAC-SHA256 signed video playback (10m TTL) and resource download (5m TTL) URLs with zero large video storage on the app server.
+- Built `src/modules/learning/` (`schemas.ts`, `service.ts`, `actions.ts`) enforcing enrollment-status access control, free preview vs. paid separation, cohort section unlock dates, transactional progress percentage recalculation, and resume-learning target resolution.
+- Built protected media endpoints (`/api/media/lessons/[lessonId]/access`, `/api/media/resources/[resourceId]/download`), full 8-section Student Dashboard (`/student`), and tabbed/sidebar Course Learning Interface (`/student/learn/[enrollmentId]`).
+- Verified 26/26 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
