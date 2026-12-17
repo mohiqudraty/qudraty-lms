@@ -15,7 +15,7 @@
 | Phase 03 | Low-Fidelity Prototype | **Completed** | `prototype/`, `docs/PROTOTYPE_REVIEW.md`, `docs/prototype-screenshots/` |
 | Phase 04 | Business & System Mapping | **Completed** | `docs/DOMAIN_MODEL.md` |
 | Phase 05 | UI/UX Design System | **Completed** | `docs/DESIGN_SYSTEM.md`, `docs/UI_SCREEN_SPECIFICATIONS.md`, `docs/design-system-screenshots/`, `prototype/src/pages/DesignSystemShowcase.tsx` |
-| Phase 06 | System Architecture & Database Design | Pending | `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE_DECISIONS.md` |
+| Phase 06 | System Architecture & Database Design | **Completed** | `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/ARCHITECTURE_DECISIONS.md` |
 | Phase 07 | Project Initialization | Pending | Next.js, TypeScript, Prisma, PostgreSQL setup |
 | Phase 08–20 | Core Implementation, QA & Deployment | Pending | Iterative vertical slices & verification |
 
@@ -58,3 +58,12 @@
 - Defined complete **Qudraty LMS** Design System (`docs/DESIGN_SYSTEM.md`) with WCAG 2.1 AA color tokens, typography scale, spacing/radius/shadow scales, 19 component primitives, responsive breakpoints (including practical mobile instructor controls), and interaction/accessibility standards.
 - Authored high-fidelity screen specifications for all 12 platform areas (`docs/UI_SCREEN_SPECIFICATIONS.md`), resolving all missing screens and navigation issues found in Phase 03.
 - Built isolated visual showcase at `/design-system` in `prototype/` and verified Desktop (`1280x800`) and Mobile (`390x844`) layouts + interactions in browser (0 console errors, 0 horizontal overflow), saving 6 screenshots in `docs/design-system-screenshots/`.
+
+---
+
+## Phase 06 Notes
+
+- Completed Modular Monolith system architecture (`docs/SYSTEM_ARCHITECTURE.md`) separating 8 layers, acyclic module dependencies across 9 bounded contexts, RBAC + ownership security architecture, and 5 provider-agnostic external integration adapters.
+- Designed full PostgreSQL relational database & Prisma schema proposal (`docs/DATABASE_DESIGN.md`) covering all 31+ domain entities, `FOR UPDATE` seat locks, partial unique active-enrollment indexes, `btree_gist` global instructor overlap exclusion constraint, append-only minor-unit financial ledger, and idempotent `webhook_events`.
+- Specified complete Server Actions vs. Route Handlers API contract (`docs/API_DOCUMENTATION.md`) and 10 Architecture Decision Records (`docs/ARCHITECTURE_DECISIONS.md`).
+- Cross-checked API actions against Prisma models and added missing `WorkspaceApplication` and `LessonProgress` tables plus fixed Prisma `@@index` field casing before closing Phase 06.
