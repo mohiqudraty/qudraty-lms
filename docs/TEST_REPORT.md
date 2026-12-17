@@ -160,3 +160,22 @@
 - **Instructor Permissions:** Outsider rejected (`403 FORBIDDEN`) from marking attendance or updating sessions.
 - **Attendance, Duplicate Protection, Audit Corrections & CSV:** Initial attendance recorded (`ABSENT`); duplicate submission rejected (`409`); explicit audited correction (`LATE` + reason) updated row and created `ATTENDANCE_CORRECTED` audit log; CSV export verified.
 - **Session Lifecycle, Conflicts, Rescheduling & 1-on-1:** Verified `SCHEDULED → CONFIRMED → LIVE → COMPLETED` (invalid `COMPLETED → LIVE` blocked), PostgreSQL `btree_gist` conflict on reschedule, cancellation, and 1-on-1 `BOOKED → CONFIRMED → NO_SHOW`.
+
+---
+
+## Phase 15 — Assessment & Certificate Management
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase15_assessment_certificates` | **PASS** | Applied `20261217122401_phase15_assessment_certificates` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **13 test files passed, 31/31 tests passed** (including `assessment-grading.test.ts` + `phase15-assessments-certificates.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.7s, all 36 routes built cleanly |
+
+### Phase 15 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+- **Quiz Submission & Answer Evaluation:** Auto-graded `MCQ_SINGLE`, `MCQ_MULTI`, `TRUE_FALSE`, and `SHORT_ANSWER` (exact match & manual-grading fallback); verified `stripCorrectAnswers` removes `isCorrect`/`correctAnswer` before delivering questions to students.
+- **Attempt Limits & Server-Side Timer:** Enforced `maxAttempts` (`409 ATTEMPT_LIMIT_REACHED`); rejected late quiz submissions past server `expiresAt` (`409 TIME_LIMIT_EXCEEDED`).
+- **Assignment Submission, Deadlines & Resubmission:** Blocked submissions past `dueAt` (`409 DEADLINE_PASSED`); supported returning work (`RETURNED_FOR_RESUBMISSION`) and student resubmission when permitted.
+- **Grading Permissions (RBAC):** Outsider/unauthorized user rejected (`403 FORBIDDEN`) from grading assignments or quizzes; workspace instructor/owner allowed.
+- **Certificate Eligibility & Public Verification:** Blocked certificate issuance until 100% lessons completed, all quizzes passed, and all assignments graded (`409 NOT_ELIGIBLE`); issued unique `QUD-YYYY-XXXXXXXX` certificate once all gates passed and verified public lookup via `verifyCertificateByCode` & `/verify/[code]`.

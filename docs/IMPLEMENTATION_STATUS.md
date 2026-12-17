@@ -24,7 +24,8 @@
 | Phase 12 | Enrollment, Checkout & Payments | **Completed** | `src/integrations/payment/sandbox-adapter.ts`, `src/modules/billing/*`, `/api/webhooks/payments/[provider]`, `/checkout/[offeringId]`, live Neon billing tests |
 | Phase 13 | Student Learning Environment | **Completed** | `src/integrations/media/signed-media-adapter.ts`, `src/modules/learning/*`, `/student`, `/student/learn/[enrollmentId]`, `/api/media/*`, live Neon learning tests |
 | Phase 14 | Live Classroom & Attendance | **Completed** | `src/integrations/meeting/external-link-adapter.ts`, `src/modules/learning/live-service.ts`, `/instructor/sessions/[sessionId]`, `/student/classes`, `/api/live/sessions/*`, live Neon tests |
-| Phase 15–20 | Assessments, Communication, Admin, Analytics & QA | Pending | Iterative vertical slices & verification |
+| Phase 15 | Examination & Assessment | **Completed** | `src/modules/assessment/*`, `/student/assessments`, `/verify/[code]`, `/api/certificates/[code]/*`, unit + live Neon tests |
+| Phase 16–20 | Communication, Admin, Analytics, QA & Deployment | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -152,3 +153,13 @@
 - Built `src/modules/learning/live-service.ts` + actions + protected Route Handlers (`/api/live/sessions/[sessionId]/join`, `/api/live/sessions/[sessionId]/attendance-csv`): live session editing, validated lifecycle transitions (`SCHEDULED → CONFIRMED → LIVE → COMPLETED / NO_SHOW / CANCELLED`), announcements & student notifications, authorized meeting link access, attendance marking with duplicate-submission rejection (`409`), audited attendance corrections (`ATTENDANCE_CORRECTED` audit logs), and RFC-4180 CSV export.
 - Built Instructor Live Session & Attendance Console (`/instructor/sessions/[sessionId]`) and Student Live Classes & Attendance view (`/student/classes`).
 - Verified 27/27 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 15 Notes
+
+- Extended Prisma schema (`20261217122401_phase15_assessment_certificates`) with `Quiz.instructions`, `randomizeQuestions`, `questionSampleSize`; `QuizAttempt.questionIds`, `expiresAt`, `manualScoreBonus`, `needsManualGrading`; `Assignment.resourceKey`, `allowResubmission`; `AssignmentSubmission.status`; and `Certificate.templateKey`.
+- Built pure grading & answer-sanitization engine (`src/modules/assessment/grading.ts`) supporting `MCQ_SINGLE`, `MCQ_MULTI`, `TRUE_FALSE`, and `SHORT_ANSWER` (exact auto-match + manual grading flag), deterministic/randomized question bank sampling, answer stripping before client delivery, and cryptographically random `QUD-YYYY-XXXXXXXX` certificate codes.
+- Built `src/modules/assessment/service.ts` + Zod schemas + Server Actions enforcing server-side attempt limits, server-side quiz timer enforcement (`expiresAt`), assignment deadline & resubmission rules, workspace RBAC for grading, strict multi-gate certificate eligibility (100% lessons completed + all published quizzes passed + all published assignments graded), idempotent certificate issuance, and public verification.
+- Built Student Assessments & Certificates Hub (`/student/assessments`), Public Certificate Verification page (`/verify/[code]`), JSON Verification API (`/api/certificates/[code]`), and downloadable SVG Certificate endpoint (`/api/certificates/[code]/download`).
+- Verified 31/31 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
