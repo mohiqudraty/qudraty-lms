@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/appshell.tsx","./src/components/wireframeui.tsx","./src/context/prototypecontext.tsx","./src/data/mockdata.ts","./src/pages/academypages.tsx","./src/pages/adminpages.tsx","./src/pages/instructorpages.tsx","./src/pages/publicpages.tsx","./src/pages/studentpages.tsx","./src/types/prototype.ts"],"version":"5.9.3"}
