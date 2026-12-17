@@ -19,7 +19,8 @@
 | Phase 07 | Project Initialization | **Completed** | Next.js 15 App Router, strict TypeScript, Neon PostgreSQL + Prisma migrations, Tailwind CSS + shadcn/ui, Zod, Vitest, Playwright, `README.md`, `.env.example`, `docs/TEST_REPORT.md` |
 | Phase 08 | Authentication & Multi-Workspace Management | **Completed** | `src/lib/crypto.ts`, `src/lib/auth.ts`, `src/lib/authz.ts`, `src/modules/identity/*`, `src/modules/workspace/*`, Auth/Settings/Workspace UI, live Neon integration tests |
 | Phase 09 | Instructor & Academy Management + Course Builder | **Completed** | `src/modules/catalog/*`, `/instructor`, `/academy`, `/courses/new`, `/courses/[courseId]`, live Neon integration tests |
-| Phase 10–20 | Offerings, Marketplace, Billing, Learning & QA | Pending | Iterative vertical slices & verification |
+| Phase 10 | Course Offering & Scheduling | **Completed** | `src/lib/scheduling-time.ts`, `src/modules/scheduling/*`, `/courses/[courseId]/offerings`, `/instructor/scheduling`, `/catalog/[slug]`, live Neon concurrency tests |
+| Phase 11–20 | Marketplace, Billing, Learning, Admin & QA | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -96,3 +97,13 @@
 - Built complete `src/modules/catalog/` domain module (`schemas.ts`, `service.ts`, `actions.ts`) with course creation/editing, section/lesson CRUD, atomic transactional lesson reordering, downloadable resources, default category hierarchy bootstrap, ownership enforcement for Academy Instructors/Staff, and state-machine publication transitions (`DRAFT → IN_REVIEW → APPROVED/REJECTED/CHANGES_REQUESTED → PUBLISHED → ARCHIVED`).
 - Built Instructor Dashboard (`/instructor`), Academy Management Console (`/academy` with team/staff roles, courses & audit activity log), Course Creation Builder (`/courses/new`), and tabbed Course/Curriculum/Publication Builder (`/courses/[courseId]`).
 - Verified 16/16 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`. Course Offerings intentionally deferred to Phase 10.
+
+---
+
+## Phase 10 Notes
+
+- Extended `CourseOffering` (`20261217113355_phase10_offerings_fields`) with `description`, `refundPolicy`, `startsAt`, `endsAt`, and `minEnrollment`.
+- Built UTC/IANA timezone conversion & recurring multi-weekday schedule generator with break date exclusion (`src/lib/scheduling-time.ts`).
+- Implemented complete `src/modules/scheduling/` domain module (`schemas.ts`, `service.ts`, `actions.ts`): all 5 delivery modes (`SELF_PACED`, `COHORT`, `GROUP_LIVE`, `ONE_TO_ONE`, `HYBRID`), configurable capacity (`8`, `50`, `1`, unlimited), `BR-08` publish gate, PostgreSQL `SELECT ... FOR UPDATE` atomic seat reservations & 1-on-1 slot bookings, stale hold expiry, FIFO waitlist, PostgreSQL `btree_gist` global instructor overlap prevention (`23P01 → 409 SCHEDULE_CONFLICT`), session rescheduling, and offering/session cancellations.
+- Built Instructor Offering & Recurring Schedule UI (`/courses/[courseId]/offerings`), Instructor 1-on-1 Availability & Calendar UI (`/instructor/scheduling`), and Student Public Offering Comparison & Booking UI (`/catalog/[slug]`).
+- Verified 19/19 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`. Payment processing intentionally deferred to Phase 12.

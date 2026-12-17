@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -151,6 +152,9 @@ export function CourseBuilderWorkspace({ course }: { course: BuilderCourse }) {
           <Badge variant={course.status === 'PUBLISHED' ? 'success' : 'warning'}>{course.status}</Badge>
           <h1 className="mt-1 text-2xl font-bold text-[#0F172A]">{course.title}</h1>
         </div>
+        <Button variant="secondary" size="sm" asChild>
+          <Link href={`/courses/${course.id}/offerings`}>Manage Offerings &amp; Schedule →</Link>
+        </Button>
       </div>
 
       {feedback && (

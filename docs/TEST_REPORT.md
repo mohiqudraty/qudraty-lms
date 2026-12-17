@@ -61,3 +61,27 @@
 - **Curriculum & Lesson Ordering:** Added sections, video/text lessons, free preview flags, and downloadable resources; reordered lessons atomically `[C, A, B]` and confirmed persisted ordering via `getCourseForBuilder`.
 - **Ownership & Academy Permission Boundaries:** Blocked `ACADEMY_STAFF` without `MANAGE_COURSES` from creating courses; blocked `ACADEMY_INSTRUCTOR` B from editing `ACADEMY_INSTRUCTOR` A's course; confirmed `ACADEMY_OWNER` can manage academy courses.
 - **Publication Workflow:** Blocked empty draft submission (`BR-08`), blocked direct `DRAFT → PUBLISHED` bypass, blocked non-moderator moderation, and verified full `DRAFT → IN_REVIEW → REJECTED → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED` lifecycle with audit logs.
+
+---
+
+## Phase 10 — Course Offerings, Cohorts & Scheduling
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate dev --name phase10_offerings_fields` | **PASS** | Applied `20261217113355_phase10_offerings_fields` on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **6 test files passed, 19/19 tests passed** (`scheduling-time.test.ts` 2/2 + `phase10-offerings-scheduling.test.ts` live Neon DB concurrency & scheduling suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled cleanly with `/courses/[courseId]/offerings`, `/instructor/scheduling`, and `/catalog/[slug]` |
+
+### Phase 10 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+1. **8-Person Group Capacity:** Filled 7 seats cleanly; 8th seat transitions offering to `FULL`.
+2. **50-Person Group Capacity:** Configured & validated alongside 8-person and 1-on-1 offerings on the same parent Course.
+3. **One-to-One Booking:** Instructor availability → generated 60m slots → atomic `FOR UPDATE` 1-on-1 booking creating a `Session` + `Enrollment`.
+4. **Full Group Rejection & Waitlist:** Excess learners rejected with `409 CAPACITY_EXHAUSTED` and admitted to FIFO Waitlist (`position = 1`).
+5. **Concurrent Booking:** 3 students racing via `Promise.allSettled` for the 8th seat → strictly 1 winner, 2 rejected; 2 students racing for the same 1-on-1 slot → strictly 1 winner, 1 rejected.
+6. **Duplicate Enrollment Protection:** Same student enrolling twice in the same offering rejected (`409 DUPLICATE_ENROLLMENT`).
+7. **Timezone Conversion:** Verified `Asia/Dhaka` (UTC+6) and `America/New_York` (UTC-5) local wall-time ↔ UTC accuracy.
+8. **Recurring Schedules & Break Dates:** Multi-weekday (Tue/Thu) generator skipped configured holiday break date (`2027-02-04`) accurately.
+9. **Instructor Conflict Detection:** Overlapping session on a second offering rejected directly by PostgreSQL `no_overlapping_instructor_sessions` (`23P01`) and mapped to `409 SCHEDULE_CONFLICT`.
+10. **Rescheduling, Cancellations & Hold Expiry:** Session rescheduling, individual session cancellation, offering cancellation (cascading to cancel all future sessions), and stale `PENDING_PAYMENT` seat hold expiration all verified.
