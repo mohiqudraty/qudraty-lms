@@ -25,7 +25,8 @@
 | Phase 13 | Student Learning Environment | **Completed** | `src/integrations/media/signed-media-adapter.ts`, `src/modules/learning/*`, `/student`, `/student/learn/[enrollmentId]`, `/api/media/*`, live Neon learning tests |
 | Phase 14 | Live Classroom & Attendance | **Completed** | `src/integrations/meeting/external-link-adapter.ts`, `src/modules/learning/live-service.ts`, `/instructor/sessions/[sessionId]`, `/student/classes`, `/api/live/sessions/*`, live Neon tests |
 | Phase 15 | Examination & Assessment | **Completed** | `src/modules/assessment/*`, `/student/assessments`, `/verify/[code]`, `/api/certificates/[code]/*`, unit + live Neon tests |
-| Phase 16–20 | Communication, Admin, Analytics, QA & Deployment | Pending | Iterative vertical slices & verification |
+| Phase 16 | Communication System | **Completed** | `src/integrations/email/templates.ts`, `src/modules/communication/*`, `/notifications`, `/messages`, `/api/notifications`, unit + live Neon tests |
+| Phase 17–20 | Admin & Finance, Analytics, QA & Deployment | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -163,3 +164,13 @@
 - Built `src/modules/assessment/service.ts` + Zod schemas + Server Actions enforcing server-side attempt limits, server-side quiz timer enforcement (`expiresAt`), assignment deadline & resubmission rules, workspace RBAC for grading, strict multi-gate certificate eligibility (100% lessons completed + all published quizzes passed + all published assignments graded), idempotent certificate issuance, and public verification.
 - Built Student Assessments & Certificates Hub (`/student/assessments`), Public Certificate Verification page (`/verify/[code]`), JSON Verification API (`/api/certificates/[code]`), and downloadable SVG Certificate endpoint (`/api/certificates/[code]/download`).
 - Verified 31/31 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 16 Notes
+
+- Applied migration `20261218000000_phase16_communication_notifications` on Neon PostgreSQL (`neondb`), adding `Notification.eventKey` + composite unique `(userId, eventKey)` deduplication, `Notification.channel`/`metadata`, `Message.lessonId`/`isHidden`/`reportedCount`/`reportReason`, `DirectMessageThread`, `DirectMessage`, and PostgreSQL transactional `BackgroundJob` outbox table with `idempotencyKey @unique`.
+- Built reusable HTML-escaped email templates (`src/integrations/email/templates.ts`) covering all 10 domain notification types (`ENROLLMENT_CONFIRMED`, `PAYMENT_CONFIRMED`, `CLASS_REMINDER`, `CLASS_CANCELLED`, `CLASS_RESCHEDULED`, `ASSIGNMENT_DEADLINE`, `ASSIGNMENT_GRADED`, `COURSE_ANNOUNCEMENT`, `CERTIFICATE_AVAILABLE`, `ACADEMY_INVITATION`) behind the provider-agnostic `EmailProvider` interface (`ConsoleEmailAdapter` in local/sandbox mode until production SMTP/Resend credentials are configured).
+- Built `src/modules/communication/` (`schemas.ts`, `service.ts`, `actions.ts`) with deduplicated notifications, read-status ownership checks, asynchronous background job processor (`SEND_EMAIL`, `BULK_NOTIFICATION`, scheduled `CLASS_REMINDER` sweeps), relationship-scoped Direct Messaging (Instructor ↔ Student, Academy Staff ↔ Student, Support ↔ User), and Course/Lesson Discussions with announcements, participant reporting, and audited moderation (`DISCUSSION_MODERATED`).
+- Built Notification Center (`/notifications`), Direct Messages (`/messages`), and authenticated `/api/notifications` endpoint.
+- Verified 34/34 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.

@@ -186,6 +186,10 @@ model User {
   waitlistEntries    WaitlistEntry[]
   courseReviews      CourseReview[]
   notifications      Notification[]
+  authoredMessages   Message[]
+  dmThreadsAsA       DirectMessageThread[]    @relation("DmParticipantA")
+  dmThreadsAsB       DirectMessageThread[]    @relation("DmParticipantB")
+  sentDirectMessages DirectMessage[]
   auditLogs          AuditLog[]               @relation("AuditActor")
 
   @@map("users")
@@ -876,17 +880,23 @@ model Attendance {
 }
 
 model Message {
-  id         String   @id @default(cuid())
-  offeringId String   @map("offering_id")
-  authorId   String   @map("author_id")
-  kind       String
-  parentId   String?  @map("parent_id")
-  body       String
-  createdAt  DateTime @default(now()) @map("created_at")
+  id            String   @id @default(cuid())
+  offeringId    String   @map("offering_id")
+  lessonId      String?  @map("lesson_id")
+  authorId      String   @map("author_id")
+  kind          String   // ANNOUNCEMENT | DISCUSSION | REPLY
+  parentId      String?  @map("parent_id")
+  body          String
+  isHidden      Boolean  @default(false) @map("is_hidden")
+  reportedCount Int      @default(0) @map("reported_count")
+  reportReason  String?  @map("report_reason")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   offering CourseOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  author   User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([offeringId, createdAt])
+  @@index([offeringId, lessonId, createdAt])
   @@map("messages")
 }
 
@@ -894,16 +904,72 @@ model Notification {
   id        String    @id @default(cuid())
   userId    String    @map("user_id")
   type      String
+  channel   String    @default("IN_APP") // IN_APP | EMAIL | REALTIME | PUSH
+  eventKey  String?   @map("event_key")
   title     String
   body      String
   actionUrl String?   @map("action_url")
+  metadata  Json?
   readAt    DateTime? @map("read_at")
   createdAt DateTime  @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, eventKey])
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+model DirectMessageThread {
+  id             String   @id @default(cuid())
+  contextType    String   @map("context_type") // OFFERING | WORKSPACE | SUPPORT
+  workspaceId    String?  @map("workspace_id")
+  offeringId     String?  @map("offering_id")
+  subject        String
+  participantAId String   @map("participant_a_id")
+  participantBId String   @map("participant_b_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  participantA User            @relation("DmParticipantA", fields: [participantAId], references: [id], onDelete: Cascade)
+  participantB User            @relation("DmParticipantB", fields: [participantBId], references: [id], onDelete: Cascade)
+  messages     DirectMessage[]
+
+  @@index([participantAId, updatedAt])
+  @@index([participantBId, updatedAt])
+  @@map("direct_message_threads")
+}
+
+model DirectMessage {
+  id        String    @id @default(cuid())
+  threadId  String    @map("thread_id")
+  senderId  String    @map("sender_id")
+  body      String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  thread DirectMessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender User                @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@map("direct_messages")
+}
+
+model BackgroundJob {
+  id             String    @id @default(cuid())
+  jobType        String    @map("job_type") // SEND_EMAIL | BULK_NOTIFICATION | CLASS_REMINDER | ASSIGNMENT_REMINDER
+  idempotencyKey String    @unique @map("idempotency_key")
+  payload        Json
+  status         String    @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(3) @map("max_attempts")
+  runAt          DateTime  @default(now()) @map("run_at")
+  processedAt    DateTime? @map("processed_at")
+  lastError      String?   @map("last_error")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([status, runAt])
+  @@map("background_jobs")
 }
 
 model AuditLog {

@@ -179,3 +179,22 @@
 - **Assignment Submission, Deadlines & Resubmission:** Blocked submissions past `dueAt` (`409 DEADLINE_PASSED`); supported returning work (`RETURNED_FOR_RESUBMISSION`) and student resubmission when permitted.
 - **Grading Permissions (RBAC):** Outsider/unauthorized user rejected (`403 FORBIDDEN`) from grading assignments or quizzes; workspace instructor/owner allowed.
 - **Certificate Eligibility & Public Verification:** Blocked certificate issuance until 100% lessons completed, all quizzes passed, and all assignments graded (`409 NOT_ELIGIBLE`); issued unique `QUD-YYYY-XXXXXXXX` certificate once all gates passed and verified public lookup via `verifyCertificateByCode` & `/verify/[code]`.
+
+---
+
+## Phase 16 — Communication & Notification System
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate deploy` (`20261218000000_phase16_communication_notifications`) | **PASS** | Applied cleanly on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **15 test files passed, 34/34 tests passed** (including `email-templates.test.ts` + `phase16-communication.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 6.1s, all 39 routes built cleanly |
+
+### Phase 16 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+- **Email Templates & XSS Escaping:** Verified all 10 notification email templates render `[Qudraty LMS]` subjects/HTML and escape `<script>`/`<img>` tags.
+- **Notification Creation, Read Status & Authorization:** Verified notification creation, unread counts, `markNotificationRead`, and `403 FORBIDDEN` when another user attempts to mark a notification read.
+- **Duplicate Notification Prevention & Background Email Jobs:** Verified composite `(userId, eventKey)` deduplicates repeated events without creating duplicate notifications or duplicate `SEND_EMAIL` jobs; verified `processPendingJobs` dispatches rendered HTML via `EmailProvider` exactly once and transitions job to `COMPLETED`.
+- **Direct Messaging Permissions & Visibility:** Verified enrolled student ↔ offering instructor messaging and Support Agent ↔ user messaging succeed; unenrolled student → instructor, non-support `SUPPORT` threads, and outsider thread viewing/replying all rejected (`403 FORBIDDEN`).
+- **Course/Lesson Discussions, Announcements & Audited Moderation:** Verified student blocked from posting `ANNOUNCEMENT` (`403`); instructor announcement enqueues bulk student notification job; unenrolled users blocked from viewing/posting (`403`); student reporting increments `reportedCount`; instructor/moderator hiding sets `isHidden: true` + `AuditLog` (`DISCUSSION_MODERATED`) and hides message from students while retaining moderator visibility.
