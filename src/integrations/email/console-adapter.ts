@@ -1,5 +1,6 @@
 import type { EmailProvider } from '@/integrations';
 import { logger } from '@/lib/logger';
+import { ResendEmailAdapter } from './resend-adapter';
 
 export class ConsoleEmailAdapter implements EmailProvider {
   public readonly name = 'console';
@@ -20,5 +21,12 @@ export class ConsoleEmailAdapter implements EmailProvider {
 }
 
 export function getEmailProvider(): EmailProvider {
+  if (
+    process.env.EMAIL_PROVIDER === 'resend' &&
+    process.env.RESEND_API_KEY &&
+    process.env.NODE_ENV !== 'test'
+  ) {
+    return new ResendEmailAdapter(process.env.RESEND_API_KEY);
+  }
   return new ConsoleEmailAdapter();
 }
