@@ -27,7 +27,8 @@
 | Phase 15 | Examination & Assessment | **Completed** | `src/modules/assessment/*`, `/student/assessments`, `/verify/[code]`, `/api/certificates/[code]/*`, unit + live Neon tests |
 | Phase 16 | Communication System | **Completed** | `src/integrations/email/templates.ts`, `src/modules/communication/*`, `/notifications`, `/messages`, `/api/notifications`, unit + live Neon tests |
 | Phase 17 | Platform Administration & Finance | **Completed** | `src/modules/admin/*`, `/admin` operational portal, unit + live Neon RBAC/finance/payout/support tests |
-| Phase 18–20 | Analytics, QA & Security, Deployment | Pending | Iterative vertical slices & verification |
+| Phase 18 | Analytics & Reporting | **Completed** | `src/modules/analytics/*`, `/analytics`, `/api/analytics/export`, unit + live Neon tests |
+| Phase 19–20 | Quality Assurance & Security, Deployment & Docs | Pending | Final QA hardening, security audit, deployment & docs |
 
 ---
 
@@ -190,3 +191,13 @@
   - Support operations: user complaints, payment disputes, reported content, admin notes, and audited case resolution.
 - Built full operational Platform Administration Portal at `/admin` (`src/app/(dashboard)/admin/page.tsx`).
 - Verified 37/37 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 18 Notes
+
+- Built pure integer minor-unit financial & reporting engine (`src/modules/analytics/metrics.ts`) clearly distinguishing Gross Revenue, Net Revenue, Recognized Platform Commission, Pending Instructor Earnings, and Paid Instructor Earnings, plus UTC daily trend bucketing, pagination, and formula-injection-safe RFC-4180 CSV export.
+- Built short-lived TTL query cache (`src/modules/analytics/cache.ts`, 30s TTL, bypassable for tests/exports) to prevent redundant multi-table dashboard queries.
+- Built `src/modules/analytics/service.ts` + Zod filter schemas covering all 4 role-scoped analytics views (Student, Instructor, Academy, Platform) with date, course, and offering filters, pagination, and strict RBAC/workspace isolation.
+- Built Analytics & Reporting Dashboard (`/analytics`) and authenticated CSV export endpoint (`/api/analytics/export`).
+- Verified 41/41 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.

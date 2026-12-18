@@ -217,3 +217,20 @@
 - **Financial Calculations & Commission Management:** Verified deterministic integer minor-unit earnings, escrow holds, pending payouts, and zero-floor clamping; verified `COURSE_MODERATOR` blocked (`403`) from commission updates while `FINANCE_ADMIN` updates workspace commission bps.
 - **Immutable Ledger Adjustments & Payout Authorization:** Verified `createAuditedLedgerAdjustment` appends `ADJUSTMENT` + `AuditLog` without mutating historical rows; verified over-balance payout request rejected (`409`); verified workspace owner cannot self-approve payout (`403`); verified `FINANCE_ADMIN` approves then settles payout, atomically appending negative `PAYOUT_DEBIT` and updating available balance.
 - **User Suspension, Support Operations & Audit Trail:** Verified `SUPER_ADMIN` suspends account, `SUPPORT_AGENT` resolves payment dispute case, and all 6 governance/financial actions appear in `AuditLog`.
+
+---
+
+## Phase 18 — Analytics & Reporting
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **19 test files passed, 41/41 tests passed** (including `analytics-metrics.test.ts` + `phase18-analytics.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 5.1s, all 41 routes built cleanly |
+
+### Phase 18 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+- **Revenue Breakdown Accuracy:** Verified exact minor-unit separation of Gross Revenue, Refunds, Net Revenue, Recognized Platform Commission, Paid Instructor Earnings, and Pending Instructor Earnings strictly from server-side `LedgerEntry` rows.
+- **Permission Boundaries:** Verified outsider blocked from Instructor analytics (`403`), regular `ACADEMY_INSTRUCTOR` blocked from Academy-level analytics (`403`), and workspace owner blocked from Platform analytics (`403`).
+- **Date Filtering, Pagination & Empty Data:** Verified future date range excludes current enrollments/ledger entries; verified 3-course dataset paginates accurately (`pageSize=2`, `hasNextPage` true → false); verified 0-enrollment user returns clean zeroes without `NaN`.
+- **CSV Export & Formula Neutralization:** Verified `/api/analytics/export` & `exportAnalyticsCsv` produce RFC-4180 CSV with spreadsheet formula-injection neutralization (`=CMD()` prefixed with `'`).

@@ -75,6 +75,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/admin">Platform Admin</Link>
             </Button>
             <Button variant="ghost" size="sm" className="justify-start" asChild>
+              <Link href="/analytics">Analytics &amp; Reports</Link>
+            </Button>
+            <Button variant="ghost" size="sm" className="justify-start" asChild>
               <Link href="/">← Public Site</Link>
             </Button>
           </nav>
