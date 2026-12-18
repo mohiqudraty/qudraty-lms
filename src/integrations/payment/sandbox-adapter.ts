@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import type { PaymentCheckoutRequest, PaymentProvider } from '@/integrations';
 import { logger } from '@/lib/logger';
+import { StripePaymentAdapter } from './stripe-adapter';
 
 const DEFAULT_SANDBOX_WEBHOOK_SECRET = 'qudraty-sandbox-webhook-secret-dev-only';
 
@@ -65,5 +66,12 @@ export class SandboxPaymentAdapter implements PaymentProvider {
 }
 
 export function getPaymentProvider(): PaymentProvider {
+  if (
+    process.env.PAYMENT_PROVIDER === 'stripe' &&
+    process.env.STRIPE_SECRET_KEY &&
+    process.env.NODE_ENV !== 'test'
+  ) {
+    return new StripePaymentAdapter(process.env.STRIPE_SECRET_KEY);
+  }
   return new SandboxPaymentAdapter();
 }
