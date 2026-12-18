@@ -26,7 +26,8 @@
 | Phase 14 | Live Classroom & Attendance | **Completed** | `src/integrations/meeting/external-link-adapter.ts`, `src/modules/learning/live-service.ts`, `/instructor/sessions/[sessionId]`, `/student/classes`, `/api/live/sessions/*`, live Neon tests |
 | Phase 15 | Examination & Assessment | **Completed** | `src/modules/assessment/*`, `/student/assessments`, `/verify/[code]`, `/api/certificates/[code]/*`, unit + live Neon tests |
 | Phase 16 | Communication System | **Completed** | `src/integrations/email/templates.ts`, `src/modules/communication/*`, `/notifications`, `/messages`, `/api/notifications`, unit + live Neon tests |
-| Phase 17–20 | Admin & Finance, Analytics, QA & Deployment | Pending | Iterative vertical slices & verification |
+| Phase 17 | Platform Administration & Finance | **Completed** | `src/modules/admin/*`, `/admin` operational portal, unit + live Neon RBAC/finance/payout/support tests |
+| Phase 18–20 | Analytics, QA & Security, Deployment | Pending | Iterative vertical slices & verification |
 
 ---
 
@@ -174,3 +175,18 @@
 - Built `src/modules/communication/` (`schemas.ts`, `service.ts`, `actions.ts`) with deduplicated notifications, read-status ownership checks, asynchronous background job processor (`SEND_EMAIL`, `BULK_NOTIFICATION`, scheduled `CLASS_REMINDER` sweeps), relationship-scoped Direct Messaging (Instructor ↔ Student, Academy Staff ↔ Student, Support ↔ User), and Course/Lesson Discussions with announcements, participant reporting, and audited moderation (`DISCUSSION_MODERATED`).
 - Built Notification Center (`/notifications`), Direct Messages (`/messages`), and authenticated `/api/notifications` endpoint.
 - Verified 34/34 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
+
+---
+
+## Phase 17 Notes
+
+- Applied migration `20261218010000_phase17_admin_finance_support` on Neon PostgreSQL (`neondb`), adding `Workspace.isSuspended`, `SupportCase` (`support_cases`), and `PlatformSetting` (`platform_settings`).
+- Built pure integer minor-unit earnings & payout balance calculator (`src/modules/admin/finance-calc.ts`) accounting for sales, commissions, refunds, audited adjustments, escrow holds, settled payouts, and pending payouts.
+- Built `src/modules/admin/` (`schemas.ts`, `service.ts`, `actions.ts`) with strict platform-level RBAC separation (`SUPER_ADMIN`, `COURSE_MODERATOR`, `FINANCE_ADMIN`, `SUPPORT_AGENT`):
+  - Platform dashboard 10-KPI aggregation.
+  - User administration (search, suspend with immediate session revocation, reactivate, audit history).
+  - Instructor/Academy verification applications, workspace verification/suspension, and course moderation (`APPROVED`, `REJECTED`, `CHANGES_REQUESTED`, `UNPUBLISH`).
+  - Financial operations: platform & workspace commission rules, workspace earning statements, payout requests (workspace owner) vs. payout approval/settlement/rejection (`FINANCE_ADMIN`/`SUPER_ADMIN` only, atomically appending immutable `PAYOUT_DEBIT` ledger entries), audited `ADJUSTMENT` ledger entries (zero mutation of historical transactions), and platform reconciliation reports.
+  - Support operations: user complaints, payment disputes, reported content, admin notes, and audited case resolution.
+- Built full operational Platform Administration Portal at `/admin` (`src/app/(dashboard)/admin/page.tsx`).
+- Verified 37/37 automated tests (`vitest run`), `tsc --noEmit`, `next lint`, and `next build`.
