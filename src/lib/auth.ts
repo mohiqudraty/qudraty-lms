@@ -92,7 +92,7 @@ export async function resolveSessionByRawToken(
         include: {
           platformRoles: true,
           memberships: {
-            where: { status: 'ACTIVE', workspace: { deletedAt: null } },
+            where: { status: 'ACTIVE', workspace: { deletedAt: null, isSuspended: false } },
             include: {
               workspace: true,
               permissions: true,

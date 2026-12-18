@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentSession } from '@/lib/auth';
 import { toErrorResult } from '@/lib/errors';
+import { assertSameOrigin } from '@/lib/security';
 import {
   listUserNotifications,
   markAllNotificationsRead,
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    assertSameOrigin(request);
     const actor = await getCurrentSession();
     if (!actor) {
       return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
