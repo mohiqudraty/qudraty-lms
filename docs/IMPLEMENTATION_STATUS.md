@@ -2,7 +2,7 @@
 
 - **Project Name:** Qudraty LMS
 - **Architecture:** Modular Monolith (Next.js App Router, TypeScript, PostgreSQL, Prisma)
-- **Last Updated:** 2026-12-17
+- **Last Updated:** 2026-12-18
 
 ---
 
@@ -29,7 +29,7 @@
 | Phase 17 | Platform Administration & Finance | **Completed** | `src/modules/admin/*`, `/admin` operational portal, unit + live Neon RBAC/finance/payout/support tests |
 | Phase 18 | Analytics & Reporting | **Completed** | `src/modules/analytics/*`, `/analytics`, `/api/analytics/export`, unit + live Neon tests |
 | Phase 19 | Quality Assurance & Security | **Completed** | Security hardening (`next.config.ts`, `src/lib/security.ts`, `src/lib/auth.ts`), `/login` a11y fix, 43 Vitest + 8 Playwright E2E tests, Release Readiness Report in `docs/TEST_REPORT.md` |
-| Phase 20 | Deployment & Documentation | Pending | Production deployment runbook, backup/monitoring strategy, README & portfolio docs |
+| Phase 20 | Deployment & Documentation | **Completed** | `vercel.json`, `/api/jobs/process`, `.github/workflows/ci.yml`, `.env.example`, `README.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/PORTFOLIO_PRESENTATION.md` |
 
 ---
 
@@ -211,3 +211,12 @@
 - Fixed 3 **High** security defects (**SEC-01**: HTTP security headers in `next.config.ts`, **SEC-02**: sliding-window rate limiting on login in `src/lib/security.ts` + `src/modules/identity/service.ts`, **SEC-03**: filtering `isSuspended: false` workspaces during session resolution & login), 2 **Medium** defects (**SEC-04**: same-origin CSRF guard on `PATCH /api/notifications`, **A11Y-01**: semantic `<main>` & `<h1>` on `/login`), and 1 **Low** E2E drift defect (**QA-01**).
 - Verified `tsc --noEmit` (0 errors), `next lint` (0 warnings/errors), `vitest run` (**20 files, 43/43 passed**), `next build` (41 routes), and `playwright test` (**8/8 passed** across Desktop, Tablet, and Mobile viewports).
 - Documented full QA/Security/Performance/Release Readiness Report in `docs/TEST_REPORT.md`.
+
+---
+
+## Phase 20 Notes
+
+- Added production deployment & CI artifacts: `vercel.json` (Next.js build + 5-minute cron schedule), `src/app/api/jobs/process/route.ts` (timing-safe `CRON_SECRET` / `SUPER_ADMIN` background job runner), `.github/workflows/ci.yml`, and expanded `.env.example` (zero secrets).
+- Authored complete production & portfolio documentation: `README.md`, `docs/DEPLOYMENT_GUIDE.md` (provider stack, security checklist, DB migration/backup/restore/DR, monitoring & troubleshooting), and `docs/PORTFOLIO_PRESENTATION.md`.
+- Verified final production build (42 routes), `tsc --noEmit` (0 errors), `next lint` (0 warnings/errors), `vitest run` (43/43 passed against live Neon PostgreSQL), and `playwright test` (8/8 passed against live `next start`).
+- **All 20/20 phases of Qudraty LMS are complete.** Cloud hosting launch (Vercel + custom domain + live Stripe/Resend/R2/Mux vendor keys) awaits operator credentials.
