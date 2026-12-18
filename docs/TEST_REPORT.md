@@ -198,3 +198,22 @@
 - **Duplicate Notification Prevention & Background Email Jobs:** Verified composite `(userId, eventKey)` deduplicates repeated events without creating duplicate notifications or duplicate `SEND_EMAIL` jobs; verified `processPendingJobs` dispatches rendered HTML via `EmailProvider` exactly once and transitions job to `COMPLETED`.
 - **Direct Messaging Permissions & Visibility:** Verified enrolled student ↔ offering instructor messaging and Support Agent ↔ user messaging succeed; unenrolled student → instructor, non-support `SUPPORT` threads, and outsider thread viewing/replying all rejected (`403 FORBIDDEN`).
 - **Course/Lesson Discussions, Announcements & Audited Moderation:** Verified student blocked from posting `ANNOUNCEMENT` (`403`); instructor announcement enqueues bulk student notification job; unenrolled users blocked from viewing/posting (`403`); student reporting increments `reportedCount`; instructor/moderator hiding sets `isHidden: true` + `AuditLog` (`DISCUSSION_MODERATED`) and hides message from students while retaining moderator visibility.
+
+---
+
+## Phase 17 — Platform Administration & Financial Operations
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npx prisma migrate deploy` (`20261218010000_phase17_admin_finance_support`) | **PASS** | Applied cleanly on Neon PostgreSQL (`neondb`) |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **17 test files passed, 37/37 tests passed** (including `finance-calc.test.ts` + `phase17-admin-finance.test.ts` live Neon DB suite) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.8s, all 39 routes built cleanly |
+
+### Phase 17 Scenarios Verified (Unit + Live Neon PostgreSQL Integration)
+- **Platform-Level Access & Unauthorized Rejection:** Regular `STUDENT` rejected (`403 FORBIDDEN`) from platform dashboard metrics; `SUPER_ADMIN` receives all 10 live KPIs.
+- **Course Moderation & Instructor Verification RBAC:** `FINANCE_ADMIN` rejected (`403`) from approving courses or verification applications; `COURSE_MODERATOR` approves submitted course (`IN_REVIEW → APPROVED`) and instructor verification application (updating `InstructorProfile.isVerified = true`).
+- **Financial Calculations & Commission Management:** Verified deterministic integer minor-unit earnings, escrow holds, pending payouts, and zero-floor clamping; verified `COURSE_MODERATOR` blocked (`403`) from commission updates while `FINANCE_ADMIN` updates workspace commission bps.
+- **Immutable Ledger Adjustments & Payout Authorization:** Verified `createAuditedLedgerAdjustment` appends `ADJUSTMENT` + `AuditLog` without mutating historical rows; verified over-balance payout request rejected (`409`); verified workspace owner cannot self-approve payout (`403`); verified `FINANCE_ADMIN` approves then settles payout, atomically appending negative `PAYOUT_DEBIT` and updating available balance.
+- **User Suspension, Support Operations & Audit Trail:** Verified `SUPER_ADMIN` suspends account, `SUPPORT_AGENT` resolves payment dispute case, and all 6 governance/financial actions appear in `AuditLog`.

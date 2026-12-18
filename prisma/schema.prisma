@@ -277,6 +277,7 @@ model Workspace {
   ownerId           String        @map("owner_id")
   commissionRateBps Int?          @map("commission_rate_bps")
   isVerified        Boolean       @default(false) @map("is_verified")
+  isSuspended       Boolean       @default(false) @map("is_suspended")
   deletedAt         DateTime?     @map("deleted_at")
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
@@ -970,6 +971,37 @@ model BackgroundJob {
 
   @@index([status, runAt])
   @@map("background_jobs")
+}
+
+model SupportCase {
+  id           String    @id @default(cuid())
+  category     String    // USER_COMPLAINT | PAYMENT_DISPUTE | REPORTED_CONTENT
+  status       String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  reporterId   String    @map("reporter_id")
+  targetUserId String?   @map("target_user_id")
+  paymentId    String?   @map("payment_id")
+  entityType   String?   @map("entity_type")
+  entityId     String?   @map("entity_id")
+  subject      String
+  description  String
+  adminNotes   String?   @map("admin_notes")
+  assignedToId String?   @map("assigned_to_id")
+  resolvedAt   DateTime? @map("resolved_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([category, status])
+  @@map("support_cases")
+}
+
+model PlatformSetting {
+  key         String   @id
+  value       String
+  updatedById String?  @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
 }
 
 model AuditLog {
