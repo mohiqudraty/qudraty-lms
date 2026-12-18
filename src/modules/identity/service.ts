@@ -8,6 +8,7 @@ import {
 import { requireAuth, requirePlatformRole } from '@/lib/authz';
 import { generateOpaqueToken, hashPassword, hashToken, verifyPassword } from '@/lib/crypto';
 import { AppError } from '@/lib/errors';
+import { enforceRateLimit } from '@/lib/security';
 import { parseOrThrow } from '@/lib/validation';
 import { getEmailProvider } from '@/integrations/email/console-adapter';
 import {
@@ -97,12 +98,17 @@ export async function registerUser(rawInput: unknown) {
 
 export async function loginUser(rawInput: unknown) {
   const input = parseOrThrow(loginSchema, rawInput);
+  enforceRateLimit({
+    key: `auth:login:${input.email.toLowerCase()}`,
+    maxRequests: 15,
+    windowMs: 15 * 60 * 1000,
+  });
 
   const user = await db.user.findUnique({
     where: { email: input.email },
     include: {
       memberships: {
-        where: { status: 'ACTIVE', workspace: { deletedAt: null } },
+        where: { status: 'ACTIVE', workspace: { deletedAt: null, isSuspended: false } },
         take: 1,
       },
     },

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { loginAction } from '@/modules/identity/actions';
 
@@ -30,10 +30,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-xl">Sign in to Qudraty LMS</CardTitle>
+          <h1 className="text-xl font-semibold leading-none tracking-tight text-[#0F172A]">
+            Sign in to Qudraty LMS
+          </h1>
           <CardDescription>
             Access your Student Portal, Instructor Workspace, Academy, or Admin Console.
           </CardDescription>
@@ -88,6 +90,6 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }

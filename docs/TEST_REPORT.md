@@ -234,3 +234,47 @@
 - **Permission Boundaries:** Verified outsider blocked from Instructor analytics (`403`), regular `ACADEMY_INSTRUCTOR` blocked from Academy-level analytics (`403`), and workspace owner blocked from Platform analytics (`403`).
 - **Date Filtering, Pagination & Empty Data:** Verified future date range excludes current enrollments/ledger entries; verified 3-course dataset paginates accurately (`pageSize=2`, `hasNextPage` true → false); verified 0-enrollment user returns clean zeroes without `NaN`.
 - **CSV Export & Formula Neutralization:** Verified `/api/analytics/export` & `exportAnalyticsCsv` produce RFC-4180 CSV with spreadsheet formula-injection neutralization (`=CMD()` prefixed with `'`).
+
+---
+
+## Phase 19 — Complete System QA, Security & Performance Audit
+
+### Automated Test & Build Matrix (Actual Executed Results)
+
+| Check / Command | Status | Actual Result |
+| :--- | :---: | :--- |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
+| `npm run lint` (`next lint`) | **PASS** | `✔ No ESLint warnings or errors` |
+| `npm run test` (`vitest run`) | **PASS** | **20 test files passed, 43/43 tests passed** (unit + live Neon PostgreSQL integration across Phases 07–19) |
+| `npm run build` (`next build`) | **PASS** | Compiled in 4.2s, all 41 routes built cleanly |
+| `npm run test:e2e` (`playwright test`) | **PASS** | **8/8 Playwright Chromium E2E tests passed** (10.0s) across Desktop (`1280×800`), Tablet (`768×1024`), Mobile (`390×844`), security headers, auth guards, and keyboard focus |
+
+### Security, QA & Performance Defect Register
+
+| ID | Severity | Category | Finding | Resolution |
+| :--- | :---: | :--- | :--- | :--- |
+| **SEC-01** | **High** | Security Headers | `next.config.ts` omitted clickjacking, MIME-sniffing, referrer, permissions, and HSTS headers. | **FIXED:** Added `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and production `Strict-Transport-Security` in `next.config.ts`; verified live in Playwright E2E. |
+| **SEC-02** | **High** | Rate Limiting | Auth endpoints lacked brute-force rate limiting. | **FIXED:** Implemented sliding-window `enforceRateLimit()` (`src/lib/security.ts`) returning `429 RATE_LIMITED` and wired into `loginUser` (15 attempts / 15 min per email); verified in `security-hardening.test.ts`. |
+| **SEC-03** | **High** | Workspace Isolation | `resolveSessionByRawToken` (`src/lib/auth.ts`) and `loginUser` did not exclude `isSuspended: true` workspaces from active session memberships. | **FIXED:** Filtered `workspace: { deletedAt: null, isSuspended: false }` in both session resolution and login queries. |
+| **SEC-04** | **Medium** | CSRF Protection | Cookie-authenticated mutating Route Handler `PATCH /api/notifications` lacked explicit `Origin` vs `Host` validation. | **FIXED:** Added `assertSameOrigin()` (`src/lib/security.ts`) and enforced it on `PATCH /api/notifications`; verified in `security-hardening.test.ts`. |
+| **A11Y-01** | **Medium** | Accessibility | `/login` rendered `<CardTitle>` (`<h3>`) with no `<main>` landmark or semantic `<h1>`. | **FIXED:** Added `<main>` landmark and semantic `<h1>` on `/login`; verified across Desktop/Tablet/Mobile in Playwright E2E. |
+| **QA-01** | **Low** | E2E Drift | Legacy Phase 07 `foundation.spec.ts` expected unauthenticated `/student`, `/workspace`, `/admin` shells instead of `/login` redirects. | **FIXED:** Updated `foundation.spec.ts` to assert public pages render and protected dashboards redirect unauthenticated users to `/login`. |
+
+### Security Baseline Verification
+- **SQL Injection:** 0 raw unsafe queries (`$queryRawUnsafe` / `$executeRawUnsafe`); all queries use Prisma parameterized APIs or tagged templates.
+- **XSS & Formula Injection:** 0 `dangerouslySetInnerHTML` / `eval(` usages; HTML-escaped email templates; CSV exports neutralize leading `=`, `+`, `-`, `@` formulas.
+- **Secrets Hygiene:** Only `NEXT_PUBLIC_APP_NAME` and `NEXT_PUBLIC_APP_URL` are exposed to clients; `.env` is gitignored and never committed.
+- **Data Integrity:** PostgreSQL `btree_gist` exclusion constraint (`no_overlapping_instructor_sessions`), partial unique active enrollment index, `SELECT ... FOR UPDATE` seat locks, HMAC-verified idempotent webhooks, and append-only `LedgerEntry` + `AuditLog` trails verified against live Neon PostgreSQL.
+
+### Performance Review
+- **Database Indexes:** Composite indexes verified on `enrollments`, `sessions`, `course_offerings`, `ledger_entries`, `notifications`, `messages`, `direct_message_threads`, `background_jobs`, and `audit_logs`.
+- **Caching & Pagination:** Analytics queries use 30s TTL caching (`src/modules/analytics/cache.ts`) and bounded pagination (`pageSize <= 100`).
+- **Bundle Size:** Shared First Load JS is `103 kB`; largest route is `121 kB`.
+
+### Known Limitations (Pre-Production)
+1. **External Sandbox Adapters:** Payment (`SandboxPaymentAdapter`), Email (`ConsoleEmailAdapter`), Video/Storage (`SignedMediaAdapter`), and Live Meetings (`ExternalLinkMeetingAdapter`) are provider-agnostic adapters running in sandbox/local mode until live production vendor credentials are supplied.
+2. **Process-Local Rate Limit & Analytics Cache:** `src/lib/security.ts` and `src/modules/analytics/cache.ts` use bounded in-memory maps; multi-instance horizontal scaling should swap these single-file stores to Redis.
+3. **Playwright Full-Journey Authenticated Flows:** E2E covers live health, security headers, unauthenticated API/dashboard blocking, responsive Desktop/Tablet/Mobile overflow checks, and keyboard focus; authenticated multi-role domain flows (20 journeys) are verified end-to-end via live Neon PostgreSQL Vitest integration suites (`tests/integration/phase08–phase18`).
+
+### Release Readiness Verdict
+**CONDITIONAL GO FOR STAGING / PRODUCTION DEPLOYMENT (Phase 20):** All **Critical** (0) and **High** (3/3) defects are resolved and verified across 43 Vitest tests + 8 Playwright E2E tests + clean `tsc`/`eslint`/`next build`. Production go-live requires supplying real vendor credentials for Payment, Email, Media/S3, and Meeting providers (documented in Phase 20).
