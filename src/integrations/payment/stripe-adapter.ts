@@ -1,5 +1,33 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { PaymentCheckoutRequest, PaymentProvider } from '@/integrations';
 import { logger } from '@/lib/logger';
+
+export function verifyStripeWebhookSignature(
+  rawBody: string,
+  stripeSignatureHeader: string | null,
+  webhookSecret: string | undefined,
+): boolean {
+  if (!stripeSignatureHeader || !webhookSecret) return false;
+  const parts = stripeSignatureHeader.split(',');
+  let timestamp = '';
+  const signatures: string[] = [];
+  for (const part of parts) {
+    const [k, v] = part.trim().split('=');
+    if (k === 't' && v) timestamp = v;
+    if (k === 'v1' && v) signatures.push(v);
+  }
+  if (!timestamp || signatures.length === 0) return false;
+
+  const expected = createHmac('sha256', webhookSecret)
+    .update(`${timestamp}.${rawBody}`, 'utf8')
+    .digest('hex');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+
+  return signatures.some((sig) => {
+    const providedBuf = Buffer.from(sig, 'utf8');
+    return providedBuf.length === expectedBuf.length && timingSafeEqual(providedBuf, expectedBuf);
+  });
+}
 
 export class StripePaymentAdapter implements PaymentProvider {
   public readonly name = 'stripe';
